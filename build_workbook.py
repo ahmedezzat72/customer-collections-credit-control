@@ -1,0 +1,432 @@
+#!/usr/bin/env python3
+"""Build customer-collections-credit-control.xlsx — Arabic RTL, SAMPLE data only.
+
+Customer AR collections & credit control (distinct from supplier payables):
+aging buckets as-of a date, promises to pay, collection tasks, credit
+limits/holds/utilization, and receipt allocation to invoices (partial ok).
+
+Yellow cells = inputs. Blue cells = formulas (SUMIFS / COUNTIFS / INDEX-MATCH).
+Spare rows are pre-filled with guarded formulas so new rows just work.
+"""
+from datetime import date
+from pathlib import Path
+
+from openpyxl import Workbook
+from openpyxl.formatting.rule import CellIsRule, FormulaRule
+from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
+from openpyxl.utils import get_column_letter
+from openpyxl.worksheet.datavalidation import DataValidation
+
+OUT = Path(__file__).with_name("customer-collections-credit-control.xlsx")
+AS_OF = date(2026, 12, 26)
+SALES_PERIOD_DAYS = 138  # earliest sample invoice (2026-08-10) -> as-of date
+
+# ---------------------------------------------------------------- SAMPLE seed
+# Fictional SAMPLE data only — no real company or customer data.
+CUSTOMERS = [
+    # code, name, collector, terms_days, credit_limit, credit_status
+    ("C001", "شركة النيل للتجارة", "سارة محمود", 30, 120000, "نشط"),
+    ("C002", "مجموعة الأهرام للتوزيع", "كريم عادل", 45, 130000, "مراقبة"),
+    ("C003", "مؤسسة الدلتا للأغذية", "منى سامي", 30, 60000, "مراقبة"),
+    ("C004", "شركة البحر الأحمر للضيافة", "سارة محمود", 60, 200000, "نشط"),
+    ("C005", "متاجر القاهرة الحديثة", "كريم عادل", 21, 50000, "نشط"),
+    ("C006", "شركة الوادي للتوريدات", "منى سامي", 30, 90000, "نشط"),
+    ("C007", "مجموعة الصحراء اللوجستية", "كريم عادل", 45, 85000, "محجوب"),
+    ("C008", "شركة الشمس للإلكترونيات", "سارة محمود", 14, 55000, "نشط"),
+]
+
+INVOICES = [
+    # id, customer, issue, due, amount
+    ("INV-1001", "C001", date(2026, 12, 1), date(2026, 12, 31), 48000),
+    ("INV-1002", "C001", date(2026, 11, 10), date(2026, 12, 10), 36500),
+    ("INV-1003", "C001", date(2026, 10, 5), date(2026, 11, 4), 22000),
+    ("INV-1004", "C002", date(2026, 12, 15), date(2027, 1, 29), 72000),
+    ("INV-1005", "C002", date(2026, 11, 1), date(2026, 12, 16), 54000),
+    ("INV-1006", "C002", date(2026, 9, 20), date(2026, 11, 4), 31000),
+    ("INV-1007", "C003", date(2026, 11, 25), date(2026, 12, 25), 28500),
+    ("INV-1008", "C003", date(2026, 10, 18), date(2026, 11, 17), 19750),
+    ("INV-1009", "C003", date(2026, 8, 10), date(2026, 9, 9), 14200),
+    ("INV-1010", "C004", date(2026, 12, 10), date(2027, 2, 8), 96000),
+    ("INV-1011", "C004", date(2026, 11, 5), date(2027, 1, 4), 64000),
+    ("INV-1012", "C004", date(2026, 9, 15), date(2026, 11, 14), 45000),
+    ("INV-1013", "C005", date(2026, 12, 18), date(2027, 1, 8), 23750),
+    ("INV-1014", "C005", date(2026, 11, 20), date(2026, 12, 11), 18250),
+    ("INV-1015", "C006", date(2026, 11, 28), date(2026, 12, 28), 41000),
+    ("INV-1016", "C006", date(2026, 10, 12), date(2026, 11, 11), 33500),
+    ("INV-1017", "C007", date(2026, 10, 1), date(2026, 11, 15), 58000),
+    ("INV-1018", "C007", date(2026, 8, 15), date(2026, 9, 29), 39000),
+    ("INV-1019", "C008", date(2026, 12, 20), date(2027, 1, 3), 26750),
+    ("INV-1020", "C008", date(2026, 11, 30), date(2026, 12, 14), 15900),
+    ("INV-1021", "C001", date(2026, 9, 1), date(2026, 10, 1), 40000),
+    ("INV-1022", "C004", date(2026, 8, 20), date(2026, 10, 19), 80000),
+    ("INV-1023", "C006", date(2026, 9, 10), date(2026, 10, 10), 30000),
+    ("INV-1024", "C008", date(2026, 10, 20), date(2026, 11, 3), 21000),
+]
+
+ALLOCATIONS = [
+    # receipt, date, customer, invoice, allocated amount, method, note
+    ("RCP-501", date(2026, 9, 28), "C001", "INV-1021", 40000, "تحويل بنكي", "سداد كامل"),
+    ("RCP-502", date(2026, 10, 5), "C004", "INV-1022", 80000, "تحويل بنكي", "سداد كامل قبل الاستحقاق"),
+    ("RCP-503", date(2026, 10, 8), "C006", "INV-1023", 30000, "تحويل بنكي", "سداد كامل"),
+    ("RCP-504", date(2026, 11, 2), "C008", "INV-1024", 21000, "محفظة إلكترونية", "سداد كامل"),
+    ("RCP-505", date(2026, 12, 8), "C001", "INV-1002", 20000, "تحويل بنكي", "سداد جزئي"),
+    ("RCP-506", date(2026, 12, 12), "C001", "INV-1003", 10000, "شيك", "سداد جزئي"),
+    ("RCP-507", date(2026, 12, 15), "C002", "INV-1005", 30000, "تحويل بنكي", "سداد جزئي — وعد تم الوفاء به"),
+    ("RCP-508", date(2026, 11, 20), "C002", "INV-1006", 15000, "تحويل بنكي", "سداد جزئي"),
+    ("RCP-509", date(2026, 12, 2), "C003", "INV-1008", 9750, "نقدي", "سداد جزئي"),
+    ("RCP-510", date(2026, 12, 18), "C004", "INV-1011", 24000, "تحويل بنكي", "دفعة مقدمة جزئية"),
+    ("RCP-511", date(2026, 11, 30), "C004", "INV-1012", 20000, "شيك", "سداد جزئي"),
+    ("RCP-512", date(2026, 12, 11), "C005", "INV-1014", 8250, "محفظة إلكترونية", "سداد جزئي"),
+    ("RCP-513", date(2026, 12, 20), "C006", "INV-1015", 11000, "تحويل بنكي", "سداد جزئي"),
+    ("RCP-514", date(2026, 11, 25), "C007", "INV-1017", 18000, "تحويل بنكي", "سداد جزئي"),
+    ("RCP-515", date(2026, 12, 22), "C008", "INV-1020", 5900, "محفظة إلكترونية", "سداد جزئي — وعد تم الوفاء به"),
+]
+
+PROMISES = [
+    # id, customer, promise date, amount, status, note
+    ("P-001", "C002", date(2026, 12, 28), 24000, "قيد الانتظار", "باقي INV-1005"),
+    ("P-002", "C003", date(2026, 12, 20), 10000, "منكسر", "لم يصل السداد — تصعيد"),
+    ("P-003", "C007", date(2026, 12, 30), 20000, "قيد الانتظار", "شرط رفع الحجز جزئيًا"),
+    ("P-004", "C001", date(2026, 12, 8), 20000, "تم الوفاء", "RCP-505"),
+    ("P-005", "C006", date(2027, 1, 5), 15000, "قيد الانتظار", "من INV-1016"),
+    ("P-006", "C008", date(2026, 12, 22), 5900, "تم الوفاء", "RCP-515"),
+    ("P-007", "C005", date(2026, 12, 27), 10000, "قيد الانتظار", "باقي INV-1014"),
+    ("P-008", "C004", date(2026, 12, 18), 24000, "تم الوفاء", "RCP-510"),
+]
+
+TASKS = [
+    # id, customer, type, due, priority, status, next action
+    ("T-001", "C003", "مكالمة تحصيل", date(2026, 12, 27), "عالية", "مفتوحة", "متابعة الوعد المنكسر P-002 وطلب جدول سداد مكتوب"),
+    ("T-002", "C007", "زيارة", date(2026, 12, 28), "عالية", "مفتوحة", "مراجعة الحجز الائتماني واستخدام الحد قبل أي شحنة جديدة"),
+    ("T-003", "C002", "بريد إلكتروني", date(2026, 12, 27), "متوسطة", "مفتوحة", "إرسال كشف حساب وتأكيد وعد 28 ديسمبر"),
+    ("T-004", "C001", "مكالمة تحصيل", date(2026, 12, 29), "متوسطة", "مفتوحة", "تأكيد سداد INV-1001 في موعدها"),
+    ("T-005", "C008", "مكالمة تحصيل", date(2026, 12, 26), "منخفضة", "مكتملة", "تم التأكيد — RCP-515 وصل"),
+    ("T-006", "C004", "اجتماع", date(2027, 1, 3), "منخفضة", "مفتوحة", "مراجعة شروط 60 يومًا وحجم التعرض"),
+    ("T-007", "C006", "بريد إلكتروني", date(2026, 12, 30), "متوسطة", "مفتوحة", "تذكير بـ INV-1016 المتأخرة"),
+    ("T-008", "C005", "مكالمة تحصيل", date(2026, 12, 27), "عالية", "مفتوحة", "تأكيد وعد P-007 قبل نهاية اليوم"),
+]
+
+BUCKETS = ["جاري (غير مستحق)", "1-30 يوم", "31-60 يوم", "61-90 يوم", "أكثر من 90 يوم"]
+
+# ------------------------------------------------------------------- styling
+INDIGO = "2B2350"
+INDIGO2 = "3D348B"
+ROSE = "B76E79"
+ROSE_LIGHT = "F7E8EA"
+YELLOW = PatternFill("solid", fgColor="FFF2CC")   # inputs
+BLUE = PatternFill("solid", fgColor="DDEBF7")     # formulas
+HEAD_FILL = PatternFill("solid", fgColor=INDIGO)
+TITLE_FILL = PatternFill("solid", fgColor=INDIGO)
+ACCENT_FILL = PatternFill("solid", fgColor=ROSE)
+LIGHT_FILL = PatternFill("solid", fgColor=ROSE_LIGHT)
+WHITE_BOLD = Font(name="Calibri", bold=True, color="FFFFFF", size=11)
+TITLE_FONT = Font(name="Calibri", bold=True, color="FFFFFF", size=16)
+SUB_FONT = Font(name="Calibri", color="FFFFFF", size=10)
+BOLD = Font(name="Calibri", bold=True, size=11)
+NORMAL = Font(name="Calibri", size=11)
+SMALL = Font(name="Calibri", size=9, color="555555")
+THIN = Side(style="thin", color="C9C2D9")
+BORDER = Border(left=THIN, right=THIN, top=THIN, bottom=THIN)
+CENTER = Alignment(horizontal="center", vertical="center", wrap_text=True)
+RIGHT = Alignment(horizontal="right", vertical="center", wrap_text=True)
+MONEY = '#,##0'
+PCT = '0.0%'
+DATEFMT = 'yyyy-mm-dd'
+
+DASH = "لوحة المؤشرات"
+CUST = "العملاء"
+INV = "الفواتير والأعمار"
+ALLOC = "التحصيلات والتخصيص"
+PROM = "وعود السداد"
+TASK = "مهام المتابعة"
+GUIDE = "دليل الاستخدام والفحوص"
+
+# row capacities (seed + spare rows with guarded formulas)
+CUST_LAST, INV_LAST, ALLOC_LAST, PROM_LAST, TASK_LAST = 42, 82, 92, 42, 42
+
+
+def setup_sheet(ws, title, widths, landscape=True, tab=INDIGO2):
+    ws.sheet_view.rightToLeft = True
+    ws.sheet_properties.tabColor = tab
+    for i, w in enumerate(widths, 1):
+        ws.column_dimensions[get_column_letter(i)].width = w
+    ws.page_setup.orientation = "landscape" if landscape else "portrait"
+    ws.page_setup.paperSize = ws.PAPERSIZE_A4
+    ws.page_setup.fitToWidth = 1
+    ws.page_setup.fitToHeight = 0
+    ws.sheet_properties.pageSetUpPr.fitToPage = True
+    ws.page_margins.left = ws.page_margins.right = 0.35
+    ws.page_margins.top = ws.page_margins.bottom = 0.45
+    ws.oddHeader.center.text = f"{title} — SAMPLE"
+    ws.oddFooter.center.text = "صفحة &P من &N"
+    ws.print_title_rows = "1:3"
+
+
+def title_block(ws, title, subtitle, last_col):
+    ws.merge_cells(start_row=1, start_column=1, end_row=1, end_column=last_col)
+    c = ws.cell(row=1, column=1, value=title)
+    c.font, c.fill, c.alignment = TITLE_FONT, TITLE_FILL, RIGHT
+    ws.row_dimensions[1].height = 30
+    ws.merge_cells(start_row=2, start_column=1, end_row=2, end_column=last_col)
+    c = ws.cell(row=2, column=1, value=subtitle)
+    c.font, c.fill, c.alignment = SUB_FONT, PatternFill("solid", fgColor=ROSE), RIGHT
+    ws.row_dimensions[2].height = 20
+
+
+def header_row(ws, row, headers):
+    for i, h in enumerate(headers, 1):
+        c = ws.cell(row=row, column=i, value=h)
+        c.font, c.fill, c.alignment, c.border = WHITE_BOLD, HEAD_FILL, CENTER, BORDER
+    ws.row_dimensions[row].height = 34
+    ws.freeze_panes = ws.cell(row=row + 1, column=1).coordinate
+    ws.auto_filter.ref = f"A{row}:{get_column_letter(len(headers))}{row}"
+
+
+def put(ws, row, col, value, fill=None, fmt=None, font=NORMAL, align=RIGHT):
+    c = ws.cell(row=row, column=col, value=value)
+    c.font, c.alignment, c.border = font, align, BORDER
+    if fill:
+        c.fill = fill
+    if fmt:
+        c.number_format = fmt
+    return c
+
+
+def add_validation(ws, formula, rng):
+    dv = DataValidation(type="list", formula1=f'"{formula}"', allow_blank=True)
+    dv.error = "اختر قيمة من القائمة"
+    dv.prompt = "اختر من القائمة"
+    ws.add_data_validation(dv)
+    dv.add(rng)
+
+
+def build():
+    wb = Workbook()
+
+    # ---------------------------------------------------------- dashboard
+    ws = wb.active
+    ws.title = DASH
+    setup_sheet(ws, DASH, [38, 20, 20, 16, 44], landscape=False, tab=ROSE)
+    title_block(ws, "تحصيل العملاء والتحكم الائتماني — لوحة المؤشرات",
+                "بيانات تجريبية SAMPLE فقط • أصفر = إدخال • أزرق = معادلة • غيّر تاريخ التقييم تتحدث الأعمار فورًا", 5)
+
+    put(ws, 4, 1, "تاريخ التقييم (As-of)", LIGHT_FILL, font=BOLD)
+    put(ws, 4, 2, AS_OF, YELLOW, DATEFMT, BOLD, CENTER)
+    put(ws, 4, 5, "كل شرائح العمر وأيام التأخير محسوبة عند هذا التاريخ.", font=SMALL)
+    put(ws, 5, 1, "أيام فترة المبيعات لحساب DSO", LIGHT_FILL, font=BOLD)
+    put(ws, 5, 2, SALES_PERIOD_DAYS, YELLOW, MONEY, BOLD, CENTER)
+    put(ws, 5, 5, "DSO = رصيد العملاء ÷ إجمالي الفواتير × أيام الفترة.", font=SMALL)
+
+    header_row(ws, 7, ["المؤشر", "القيمة", "", "", "طريقة الحساب"])
+    ws.auto_filter.ref = None
+    kpis = [
+        ("إجمالي الفواتير الصادرة", f"=SUM('{INV}'!F4:F{INV_LAST})", MONEY, "مجموع مبالغ الفواتير"),
+        ("إجمالي التحصيلات المخصصة", f"=SUM('{ALLOC}'!E4:E{ALLOC_LAST})", MONEY, "مجموع التخصيصات على الفواتير (جزئي أو كامل)"),
+        ("رصيد العملاء المستحق (AR)", "=B8-B9", MONEY, "الفواتير − التحصيلات المخصصة"),
+        ("المتأخر عن الاستحقاق", f"=SUMIFS('{INV}'!H4:H{INV_LAST},'{INV}'!I4:I{INV_LAST},\">0\")", MONEY, "أرصدة فواتير تجاوزت تاريخ الاستحقاق"),
+        ("الجاري غير المستحق", "=B10-B11", MONEY, "AR − المتأخر"),
+        ("نسبة التحصيل", "=IF(B8=0,0,B9/B8)", PCT, "التحصيلات ÷ الفواتير"),
+        ("نسبة المتأخر من AR", "=IF(B10=0,0,B11/B10)", PCT, "المتأخر ÷ AR"),
+        ("DSO — متوسط أيام التحصيل", "=IF(B8=0,0,B10/B8*B5)", '0.0', "AR ÷ الفواتير × أيام الفترة (B5)"),
+        ("عدد العملاء", f"=COUNTA('{CUST}'!A4:A{CUST_LAST})", MONEY, "عملاء مسجلون"),
+        ("فواتير مفتوحة", f"=COUNTIFS('{INV}'!H4:H{INV_LAST},\">0\")", MONEY, "رصيدها أكبر من صفر"),
+        ("فواتير متأخرة", f"=COUNTIFS('{INV}'!H4:H{INV_LAST},\">0\",'{INV}'!I4:I{INV_LAST},\">0\")", MONEY, "مفتوحة وتجاوزت الاستحقاق"),
+        ("وعود قيد الانتظار (عدد)", f"=COUNTIFS('{PROM}'!F4:F{PROM_LAST},\"قيد الانتظار\")", MONEY, "من شيت وعود السداد"),
+        ("مبلغ الوعود القادمة", f"=SUMIFS('{PROM}'!E4:E{PROM_LAST},'{PROM}'!F4:F{PROM_LAST},\"قيد الانتظار\")", MONEY, "مجموع الوعود قيد الانتظار"),
+        ("نسبة الوفاء بالوعود", f"=IF((COUNTIFS('{PROM}'!F4:F{PROM_LAST},\"تم الوفاء\")+COUNTIFS('{PROM}'!F4:F{PROM_LAST},\"منكسر\"))=0,0,COUNTIFS('{PROM}'!F4:F{PROM_LAST},\"تم الوفاء\")/(COUNTIFS('{PROM}'!F4:F{PROM_LAST},\"تم الوفاء\")+COUNTIFS('{PROM}'!F4:F{PROM_LAST},\"منكسر\")))", PCT, "تم الوفاء ÷ (تم الوفاء + منكسر)"),
+        ("مهام متابعة مفتوحة", f"=COUNTIFS('{TASK}'!G4:G{TASK_LAST},\"مفتوحة\")", MONEY, "مكالمات وزيارات ورسائل"),
+        ("عملاء محجوبون ائتمانيًا", f"=COUNTIFS('{CUST}'!K4:K{CUST_LAST},\"محجوب\")", MONEY, "حالة الائتمان = محجوب"),
+        ("متوسط استخدام الحد الائتماني", f"=IFERROR(AVERAGE('{CUST}'!H4:H{CUST_LAST}),0)", PCT, "متوسط (AR ÷ الحد) لكل عميل"),
+    ]
+    for i, (label, formula, fmt, note) in enumerate(kpis):
+        r = 8 + i
+        put(ws, r, 1, label, LIGHT_FILL if i % 2 == 0 else None, font=BOLD)
+        put(ws, r, 2, formula, BLUE, fmt, BOLD, CENTER)
+        put(ws, r, 5, note, font=SMALL)
+
+    ar_row = 8 + len(kpis) + 1  # aging header row
+    put(ws, ar_row, 1, "أعمار الذمم (Aging) عند تاريخ التقييم", ACCENT_FILL, font=WHITE_BOLD)
+    for col, h in [(2, "المبلغ"), (3, "عدد الفواتير"), (4, "% من AR")]:
+        put(ws, ar_row, col, h, ACCENT_FILL, font=WHITE_BOLD, align=CENTER)
+    for i, bucket in enumerate(BUCKETS):
+        r = ar_row + 1 + i
+        put(ws, r, 1, bucket, LIGHT_FILL if i % 2 == 0 else None, font=BOLD)
+        put(ws, r, 2, f"=SUMIFS('{INV}'!H4:H{INV_LAST},'{INV}'!J4:J{INV_LAST},A{r})", BLUE, MONEY, BOLD, CENTER)
+        put(ws, r, 3, f"=COUNTIFS('{INV}'!J4:J{INV_LAST},A{r})", BLUE, MONEY, NORMAL, CENTER)
+        put(ws, r, 4, f"=IF($B$10=0,0,B{r}/$B$10)", BLUE, PCT, NORMAL, CENTER)
+    aging_first, aging_last = ar_row + 1, ar_row + len(BUCKETS)
+
+    chk = aging_last + 2
+    put(ws, chk, 1, "فحوص صفرية (يجب أن تكون صفرًا)", ACCENT_FILL, font=WHITE_BOLD)
+    put(ws, chk, 2, "الفرق", ACCENT_FILL, font=WHITE_BOLD, align=CENTER)
+    put(ws, chk, 3, "الحالة", ACCENT_FILL, font=WHITE_BOLD, align=CENTER)
+    checks = [
+        ("فواتير − تحصيلات − أرصدة الفواتير", f"=(B8-B9)-SUM('{INV}'!H4:H{INV_LAST})"),
+        ("مجموع شرائح العمر − AR", f"=SUM(B{aging_first}:B{aging_last})-B10"),
+        ("مجموع AR العملاء − AR الفواتير", f"=SUM('{CUST}'!F4:F{CUST_LAST})-SUM('{INV}'!H4:H{INV_LAST})"),
+        ("تخصيصات بعميل غير مطابق للفاتورة", f"=COUNTIF('{ALLOC}'!H4:H{ALLOC_LAST},\"⚠*\")"),
+    ]
+    for i, (label, formula) in enumerate(checks):
+        r = chk + 1 + i
+        put(ws, r, 1, label, LIGHT_FILL if i % 2 == 0 else None, font=BOLD)
+        put(ws, r, 2, formula, BLUE, '#,##0.00', BOLD, CENTER)
+        put(ws, r, 3, f"=IF(ABS(B{r})<0.01,\"✓ صفر\",\"⚠ راجع\")", BLUE, None, BOLD, CENTER)
+    ws.conditional_formatting.add(f"C{chk+1}:C{chk+len(checks)}",
+        FormulaRule(formula=[f'ISNUMBER(SEARCH("راجع",C{chk+1}))'],
+                    fill=PatternFill("solid", fgColor="F4CCCC"), font=Font(bold=True, color="9C0006")))
+    ws.sheet_properties.pageSetUpPr.fitToPage = True
+    ws.print_area = f"A1:E{chk+len(checks)}"
+
+    # ---------------------------------------------------------- customers
+    ws = wb.create_sheet(CUST)
+    setup_sheet(ws, CUST, [12, 30, 16, 14, 16, 16, 16, 14, 16, 13, 14, 26])
+    title_block(ws, "العملاء والحدود الائتمانية", "SAMPLE • الحد والحالة إدخال أصفر — الرصيد والاستخدام والمتاح معادلات زرقاء", 12)
+    header_row(ws, 3, ["كود العميل", "اسم العميل", "مسؤول التحصيل", "شروط الائتمان (يوم)",
+                       "حد الائتمان", "رصيد AR", "المتاح من الحد", "نسبة الاستخدام",
+                       "المتأخر", "فواتير مفتوحة", "حالة الائتمان", "تنبيه"])
+    for r in range(4, CUST_LAST + 1):
+        seed = CUSTOMERS[r - 4] if r - 4 < len(CUSTOMERS) else None
+        put(ws, r, 1, seed[0] if seed else None, YELLOW, align=CENTER)
+        put(ws, r, 2, seed[1] if seed else None, YELLOW)
+        put(ws, r, 3, seed[2] if seed else None, YELLOW, align=CENTER)
+        put(ws, r, 4, seed[3] if seed else None, YELLOW, MONEY, align=CENTER)
+        put(ws, r, 5, seed[4] if seed else None, YELLOW, MONEY)
+        put(ws, r, 6, f"=IF($A{r}=\"\",\"\",SUMIFS('{INV}'!$H$4:$H${INV_LAST},'{INV}'!$B$4:$B${INV_LAST},$A{r}))", BLUE, MONEY)
+        put(ws, r, 7, f"=IF($A{r}=\"\",\"\",$E{r}-$F{r})", BLUE, MONEY)
+        put(ws, r, 8, f"=IF(OR($A{r}=\"\",$E{r}=0),\"\",$F{r}/$E{r})", BLUE, PCT, align=CENTER)
+        put(ws, r, 9, f"=IF($A{r}=\"\",\"\",SUMIFS('{INV}'!$H$4:$H${INV_LAST},'{INV}'!$B$4:$B${INV_LAST},$A{r},'{INV}'!$I$4:$I${INV_LAST},\">0\"))", BLUE, MONEY)
+        put(ws, r, 10, f"=IF($A{r}=\"\",\"\",COUNTIFS('{INV}'!$B$4:$B${INV_LAST},$A{r},'{INV}'!$H$4:$H${INV_LAST},\">0\"))", BLUE, MONEY, align=CENTER)
+        put(ws, r, 11, seed[5] if seed else None, YELLOW, align=CENTER)
+        put(ws, r, 12, f"=IF($A{r}=\"\",\"\",IF($K{r}=\"محجوب\",\"⛔ محجوب — لا شحن جديد\",IF($H{r}>=0.9,\"⚠ استخدام 90%+\",IF($I{r}>0,\"متأخر — تابع التحصيل\",\"✓ ضمن الحد\"))))", BLUE)
+    add_validation(ws, "نشط,مراقبة,محجوب", f"K4:K{CUST_LAST}")
+    ws.conditional_formatting.add(f"H4:H{CUST_LAST}",
+        CellIsRule(operator="greaterThanOrEqual", formula=["0.9"],
+                   fill=PatternFill("solid", fgColor="F4CCCC"), font=Font(bold=True, color="9C0006")))
+    ws.print_area = f"A1:L{CUST_LAST}"
+
+    # ---------------------------------------------------------- invoices
+    ws = wb.create_sheet(INV)
+    setup_sheet(ws, INV, [14, 12, 30, 14, 14, 16, 16, 16, 13, 18, 16])
+    title_block(ws, "فواتير العملاء وأعمار الذمم", "SAMPLE • المحصل = SUMIFS من التخصيصات • الشريحة والحالة عند تاريخ التقييم في اللوحة", 11)
+    header_row(ws, 3, ["رقم الفاتورة", "كود العميل", "اسم العميل", "تاريخ الإصدار", "تاريخ الاستحقاق",
+                       "مبلغ الفاتورة", "المحصل المخصص", "الرصيد المستحق", "أيام التأخير",
+                       "شريحة العمر", "الحالة"])
+    for r in range(4, INV_LAST + 1):
+        seed = INVOICES[r - 4] if r - 4 < len(INVOICES) else None
+        put(ws, r, 1, seed[0] if seed else None, YELLOW, align=CENTER)
+        put(ws, r, 2, seed[1] if seed else None, YELLOW, align=CENTER)
+        put(ws, r, 3, f"=IF($A{r}=\"\",\"\",IFERROR(INDEX('{CUST}'!$B$4:$B${CUST_LAST},MATCH($B{r},'{CUST}'!$A$4:$A${CUST_LAST},0)),\"غير معروف\"))", BLUE)
+        put(ws, r, 4, seed[2] if seed else None, YELLOW, DATEFMT, align=CENTER)
+        put(ws, r, 5, seed[3] if seed else None, YELLOW, DATEFMT, align=CENTER)
+        put(ws, r, 6, seed[4] if seed else None, YELLOW, MONEY)
+        put(ws, r, 7, f"=IF($A{r}=\"\",\"\",SUMIFS('{ALLOC}'!$E$4:$E${ALLOC_LAST},'{ALLOC}'!$D$4:$D${ALLOC_LAST},$A{r}))", BLUE, MONEY)
+        put(ws, r, 8, f"=IF($A{r}=\"\",\"\",$F{r}-$G{r})", BLUE, MONEY, BOLD)
+        put(ws, r, 9, f"=IF(OR($A{r}=\"\",$H{r}<=0),\"\",MAX(0,'{DASH}'!$B$4-$E{r}))", BLUE, MONEY, align=CENTER)
+        put(ws, r, 10, f"=IF($A{r}=\"\",\"\",IF($H{r}<=0,\"مسددة\",IF($I{r}=0,\"جاري (غير مستحق)\",IF($I{r}<=30,\"1-30 يوم\",IF($I{r}<=60,\"31-60 يوم\",IF($I{r}<=90,\"61-90 يوم\",\"أكثر من 90 يوم\"))))))", BLUE, align=CENTER)
+        put(ws, r, 11, f"=IF($A{r}=\"\",\"\",IF($H{r}<=0,\"مسددة\",IF($I{r}>0,IF($G{r}>0,\"جزئي — متأخر\",\"متأخر\"),IF($G{r}>0,\"جزئي — جاري\",\"جاري\"))))", BLUE, align=CENTER)
+    ws.conditional_formatting.add(f"I4:I{INV_LAST}",
+        CellIsRule(operator="greaterThan", formula=["60"],
+                   fill=PatternFill("solid", fgColor="F4CCCC"), font=Font(bold=True, color="9C0006")))
+    ws.conditional_formatting.add(f"H4:H{INV_LAST}",
+        CellIsRule(operator="lessThan", formula=["0"],
+                   fill=PatternFill("solid", fgColor="F4CCCC"), font=Font(bold=True, color="9C0006")))
+    ws.print_area = f"A1:K{INV_LAST}"
+
+    # ---------------------------------------------------------- allocations
+    ws = wb.create_sheet(ALLOC)
+    setup_sheet(ws, ALLOC, [14, 14, 12, 14, 17, 18, 30, 16])
+    title_block(ws, "التحصيلات وتخصيصها على الفواتير", "SAMPLE • كل سطر تخصيص: إيصال واحد قد يُقسم على أكثر من فاتورة، والفاتورة قد تُسدد جزئيًا", 8)
+    header_row(ws, 3, ["رقم التحصيل", "التاريخ", "كود العميل", "رقم الفاتورة",
+                       "المبلغ المخصص", "وسيلة السداد", "ملاحظة", "فحص العميل"])
+    for r in range(4, ALLOC_LAST + 1):
+        seed = ALLOCATIONS[r - 4] if r - 4 < len(ALLOCATIONS) else None
+        put(ws, r, 1, seed[0] if seed else None, YELLOW, align=CENTER)
+        put(ws, r, 2, seed[1] if seed else None, YELLOW, DATEFMT, align=CENTER)
+        put(ws, r, 3, seed[2] if seed else None, YELLOW, align=CENTER)
+        put(ws, r, 4, seed[3] if seed else None, YELLOW, align=CENTER)
+        put(ws, r, 5, seed[4] if seed else None, YELLOW, MONEY)
+        put(ws, r, 6, seed[5] if seed else None, YELLOW, align=CENTER)
+        put(ws, r, 7, seed[6] if seed else None, YELLOW)
+        put(ws, r, 8, f"=IF($A{r}=\"\",\"\",IF(IFERROR(INDEX('{INV}'!$B$4:$B${INV_LAST},MATCH($D{r},'{INV}'!$A$4:$A${INV_LAST},0)),\"\")=$C{r},\"✓ مطابق\",\"⚠ غير مطابق\"))", BLUE, align=CENTER)
+    add_validation(ws, "تحويل بنكي,شيك,نقدي,محفظة إلكترونية", f"F4:F{ALLOC_LAST}")
+    ws.print_area = f"A1:H{ALLOC_LAST}"
+
+    # ---------------------------------------------------------- promises
+    ws = wb.create_sheet(PROM)
+    setup_sheet(ws, PROM, [12, 12, 30, 14, 16, 16, 36])
+    title_block(ws, "وعود السداد", "SAMPLE • حدّث الحالة عند الوفاء أو كسر الوعد — نسبة الوفاء في اللوحة تتحدث تلقائيًا", 7)
+    header_row(ws, 3, ["كود الوعد", "كود العميل", "اسم العميل", "تاريخ الوعد", "المبلغ", "الحالة", "ملاحظة"])
+    for r in range(4, PROM_LAST + 1):
+        seed = PROMISES[r - 4] if r - 4 < len(PROMISES) else None
+        put(ws, r, 1, seed[0] if seed else None, YELLOW, align=CENTER)
+        put(ws, r, 2, seed[1] if seed else None, YELLOW, align=CENTER)
+        put(ws, r, 3, f"=IF($A{r}=\"\",\"\",IFERROR(INDEX('{CUST}'!$B$4:$B${CUST_LAST},MATCH($B{r},'{CUST}'!$A$4:$A${CUST_LAST},0)),\"غير معروف\"))", BLUE)
+        put(ws, r, 4, seed[2] if seed else None, YELLOW, DATEFMT, align=CENTER)
+        put(ws, r, 5, seed[3] if seed else None, YELLOW, MONEY)
+        put(ws, r, 6, seed[4] if seed else None, YELLOW, align=CENTER)
+        put(ws, r, 7, seed[5] if seed else None, YELLOW)
+    add_validation(ws, "قيد الانتظار,تم الوفاء,منكسر", f"F4:F{PROM_LAST}")
+    ws.conditional_formatting.add(f"F4:F{PROM_LAST}",
+        FormulaRule(formula=['$F4="منكسر"'],
+                    fill=PatternFill("solid", fgColor="F4CCCC"), font=Font(bold=True, color="9C0006")))
+    ws.print_area = f"A1:G{PROM_LAST}"
+
+    # ---------------------------------------------------------- tasks
+    ws = wb.create_sheet(TASK)
+    setup_sheet(ws, TASK, [12, 12, 30, 16, 14, 12, 12, 44])
+    title_block(ws, "مهام ومكالمات متابعة التحصيل", "SAMPLE • رتّب يومك بالأولوية وتاريخ الاستحقاق — المهام المفتوحة تظهر في اللوحة", 8)
+    header_row(ws, 3, ["كود المهمة", "كود العميل", "اسم العميل", "نوع المتابعة",
+                       "تاريخ الاستحقاق", "الأولوية", "الحالة", "الإجراء التالي"])
+    for r in range(4, TASK_LAST + 1):
+        seed = TASKS[r - 4] if r - 4 < len(TASKS) else None
+        put(ws, r, 1, seed[0] if seed else None, YELLOW, align=CENTER)
+        put(ws, r, 2, seed[1] if seed else None, YELLOW, align=CENTER)
+        put(ws, r, 3, f"=IF($A{r}=\"\",\"\",IFERROR(INDEX('{CUST}'!$B$4:$B${CUST_LAST},MATCH($B{r},'{CUST}'!$A$4:$A${CUST_LAST},0)),\"غير معروف\"))", BLUE)
+        put(ws, r, 4, seed[2] if seed else None, YELLOW, align=CENTER)
+        put(ws, r, 5, seed[3] if seed else None, YELLOW, DATEFMT, align=CENTER)
+        put(ws, r, 6, seed[4] if seed else None, YELLOW, align=CENTER)
+        put(ws, r, 7, seed[5] if seed else None, YELLOW, align=CENTER)
+        put(ws, r, 8, seed[6] if seed else None, YELLOW)
+    add_validation(ws, "مكالمة تحصيل,زيارة,بريد إلكتروني,اجتماع", f"D4:D{TASK_LAST}")
+    add_validation(ws, "عالية,متوسطة,منخفضة", f"F4:F{TASK_LAST}")
+    add_validation(ws, "مفتوحة,مكتملة", f"G4:G{TASK_LAST}")
+    ws.conditional_formatting.add(f"F4:F{TASK_LAST}",
+        FormulaRule(formula=['AND($F4="عالية",$G4="مفتوحة")'],
+                    fill=PatternFill("solid", fgColor="F4CCCC"), font=Font(bold=True, color="9C0006")))
+    ws.print_area = f"A1:H{TASK_LAST}"
+
+    # ---------------------------------------------------------- guide
+    ws = wb.create_sheet(GUIDE)
+    setup_sheet(ws, GUIDE, [34, 86], landscape=False, tab=ROSE)
+    title_block(ws, "دليل الاستخدام والفحوص", "SAMPLE — بيانات تجريبية خيالية للعرض والتعلم فقط", 2)
+    rows = [
+        ("الهدف", "متابعة ذمم العملاء (AR): أعمار الفواتير، وعود السداد، مهام التحصيل، الحدود الائتمانية والحجز، وتخصيص التحصيلات على الفواتير حتى لو جزئيًا."),
+        ("الألوان", "الأصفر إدخال يدوي، والأزرق معادلات — لا تكتب فوق الأزرق. الصفوف الاحتياطية مجهزة بمعادلات محروسة حتى آخر صف في كل شيت."),
+        ("تاريخ التقييم", f"في «{DASH}» الخلية B4. غيّره فيتحدث عمر كل فاتورة وشريحتها وحالتها وكل مؤشرات اللوحة."),
+        ("إضافة عميل", f"سطر جديد في «{CUST}»: الكود والاسم والمسؤول والشروط والحد والحالة. الرصيد والاستخدام والمتاح يظهران تلقائيًا."),
+        ("إضافة فاتورة", f"سطر جديد في «{INV}»: الرقم وكود العميل والتاريخان والمبلغ. الاسم والمحصل والرصيد والشريحة معادلات."),
+        ("تحصيل وتخصيص", f"سطر لكل تخصيص في «{ALLOC}». إيصال واحد على فاتورتين = سطران بنفس رقم التحصيل. السداد الجزئي طبيعي: الرصيد ينقص ولا تُقفل الفاتورة إلا عند الصفر."),
+        ("وعود ومهام", f"«{PROM}» لتسجيل وعد العميل وحالته، و«{TASK}» لمكالمات وزيارات المتابعة. حدّث الحالة ولا تحذف السطر، حتى تبقى نسبة الوفاء صادقة."),
+        ("الحجز الائتماني", "حالة «محجوب» في شيت العملاء تعني إيقاف الشحن/البيع الآجل حتى قرار مسؤول. «مراقبة» تعني متابعة أقرب دون حجز."),
+        ("DSO", "متوسط أيام التحصيل = AR ÷ إجمالي الفواتير × أيام فترة المبيعات (B5 في اللوحة). عدّل أيام الفترة لتناسب نافذة مبيعاتك الفعلية."),
+        ("الفحوص الصفرية", "أسفل اللوحة أربعة فحوص يجب أن تبقى صفرًا: الفواتير−التحصيلات−الأرصدة، شرائح العمر−AR، AR العملاء−AR الفواتير، وتخصيصات بعميل غير مطابق."),
+        ("رصيد سالب؟", "يعني تخصيصًا أكبر من مبلغ الفاتورة — راجع سطور التخصيص لتلك الفاتورة؛ الخلية تتلون بالأحمر."),
+        ("الطباعة", "كل شيت مضبوط A4 مع عناوين مكررة وملاءمة للعرض. راجع معاينة الطباعة قبل الإرسال."),
+        ("حدود النموذج", "نموذج متابعة تحصيل وائتمان للعرض والتعلم، وليس نظامًا محاسبيًا متكاملًا ولا بديلًا عن مراجعة محاسب مختص لبيانات حقيقية."),
+    ]
+    r = 4
+    for label, text in rows:
+        put(ws, r, 1, label, LIGHT_FILL, font=BOLD)
+        c = put(ws, r, 2, text)
+        c.alignment = Alignment(horizontal="right", vertical="center", wrap_text=True)
+        ws.row_dimensions[r].height = 42
+        r += 1
+    ws.print_area = f"A1:B{r-1}"
+
+    wb.active = wb[DASH]
+    wb.save(OUT)
+    return OUT
+
+
+if __name__ == "__main__":
+    print(build())
