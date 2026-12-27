@@ -2,13 +2,13 @@
 
 ![Preview](preview.svg)
 
-> **Description:** Arabic RTL customer collections & credit-control suite (web + Excel): AR aging as-of any date, promises to pay, collection calls/tasks, credit limits, holds and utilization, partial receipt allocation to invoices, DSO/collection KPIs, CSV import/export, and live zero-difference checks — fictional SAMPLE data only.
+> **Description:** Arabic RTL customer collections & credit-control suite (web + Excel), v2 real-use: empty start with optional labelled SAMPLE, AR aging as-of any date, oldest-first receipt allocation, customer statements, promise auto-status with follow-up tasks, credit limits/holds with hold suggestions, DSO by customer and collector performance, Excel/CSV unified import with preview, local formatted Excel export, validated JSON backup, month lock with audit log, and live zero-difference checks — fictional SAMPLE data only.
 >
 > **Topics:** `accounts-receivable` `collections` `credit-control` `ar-aging` `dso` `arabic` `rtl` `excel` `openpyxl` `accounting` `cash-collection` `credit-limit`
 >
 > **Homepage:** https://ahmedezzat72.github.io/customer-collections-credit-control/
 
-عرض صمّمه محاسب بمساعدة الذكاء الاصطناعي (accountant-designed, AI-assisted demo).
+عرض صممه محاسب بمساعدة الذكاء الاصطناعي (accountant-designed, AI-assisted demo).
 كل الأسماء والأرقام **SAMPLE خيالية** للعرض والتعلم — ليست بيانات شركة حقيقية،
 وليس هذا نظامًا محاسبيًا متكاملًا ولا بديلًا عن مراجعة محاسب مختص لبيانات حقيقية.
 هذا المشروع عن **ذمم العملاء والتحصيل**، وهو مختلف عن متابعة مستحقات الموردين.
@@ -30,6 +30,37 @@
 - **أدوات:** فلاتر (بحث/عميل/شريحة/مسؤول)، إضافة وتعديل وحذف لكل سجل،
   استيراد وتصدير CSV، طباعة A4، حفظ تلقائي في المتصفح (localStorage)
   مع استعادة SAMPLE أو مسح كامل.
+
+## تحديث v2 للاستخدام الحقيقي — 2026-12-27
+
+- **بداية فارغة** للمستخدم الجديد، وSAMPLE اختيارية موسومة للتجربة،
+  وبيانات المتصفح القديمة تبقى وتترقى تلقائيا بلا مسح.
+- **إعادة تهيئة / مسح كل البيانات** بتاكيد مزدوج وكتابة «مسح».
+- **استيراد موحد Excel ‏(.xlsx/.xls) وCSV** بعمود `record_type`
+  (customer/invoice/allocation/promise/task) وعناوين عربية او انجليزية،
+  مع معاينة واخطاء مرقمة بالصف وتخطي الصفوف الخاطئة، ولا يطبق شيء قبل التاكيد.
+  ملف الفواتير القديم بلا `record_type` يعمل، وعمود `paid` ينشئ تخصيصا.
+- **تصدير Excel منسق محلي** (SpreadsheetML بلا اي مكتبة خارجية) من 10 شيتات
+  منها كشوف العملاء واداء المحصلين والقفل والتدقيق، وCSV موحد قابل لاعادة الاستيراد.
+- **نسخة JSON احتياطية** تستعاد بعد تحقق كامل يرفض الملفات الغريبة
+  والمكررة واليتيمة (عميل او فاتورة غير معروفة، تخصيص زائد).
+- **تخصيص على الاقدم استحقاقا:** ايصال واحد يوزع على فواتير العميل المفتوحة
+  الاقدم استحقاقا اولا مع معاينة وتاكيد، والباقي فوق الرصيد يظهر غير مخصص.
+- **كشف حساب عميل** بفترة: افتتاحي وفواتير وتحصيلات ورصيد متحرك وختامي،
+  ويطبع وحده.
+- **حالة وعد تلقائية:** الوعد الفائت وفاء اذا غطته تحصيلات العميل من تاريخه
+  حتى تاريخ التقييم والا منكسر، وزر يولد مهام متابعة عالية الاولوية للمنكسر.
+- **اقتراح حجز ائتماني تنبيه فقط** عند استخدام فوق 100% او تاخير فوق حد
+  قابل للتعديل (افتراضي 60 يوما)، بلا تغيير تلقائي لحالة العميل.
+- **DSO بالعميل واداء مسؤولي التحصيل** (فواتير ومحصل ونسبة تحصيل وAR
+  ومتأخر وDSO ووعود ومهام).
+- **قفل شهر** يمنع تعديل فواتير الشهر وتحصيلاته، وفتحه بسبب موثق،
+  مع سجل تدقيق للقفل والفتح والاستيراد والاستعادة والتخصيص.
+- **تحقق صارم:** اكواد عميل وفاتورة فريدة، الاستحقاق لا قبل الاصدار،
+  المبالغ اكبر من صفر، الحد غير سالب، التخصيص لا يتجاوز رصيد الفاتورة
+  وعميله يطابق عميلها، وتواريخ الوعود والمهام صالحة.
+- **دليل عربي داخل التطبيق** وطباعة تقارير وكشف، وتجاوب بلا تداخل
+  وازرار لمس 44px واطار تركيز واضح.
 
 ## أرقام SAMPLE عند تاريخ التقييم 2026-12-26
 
@@ -53,32 +84,40 @@ DSO = رصيد العملاء ÷ إجمالي الفواتير × أيام فت�
 ## الاستخدام
 
 **الويب:** افتح `index.html` في أي متصفح — ملف واحد، بلا أي مكتبات خارجية.
-غيّر تاريخ التقييم فتتحدث الأعمار والحالات والمؤشرات فورًا.
+غير تاريخ التقييم فتتحدث الأعمار والحالات والمؤشرات فورًا.
 
-**Excel:** افتح `customer-collections-credit-control.xlsx` — 7 شيتات عربية RTL:
+**Excel:** افتح `customer-collections-credit-control.xlsx` — 10 شيتات عربية RTL:
 
 1. **لوحة المؤشرات** — تاريخ التقييم، KPIs، شرائح العمر، الفحوص الصفرية.
 2. **العملاء** — الحدود والحالة إدخالًا، والرصيد/المتاح/الاستخدام/المتأخر معادلات.
 3. **الفواتير والأعمار** — المحصل بـ `SUMIFS` من التخصيصات، والشريحة والحالة تلقائيًا.
 4. **التحصيلات والتخصيص** — سطر لكل تخصيص، مع فحص مطابقة عميل الفاتورة.
-5. **وعود السداد** — الحالة تحدّث نسبة الوفاء في اللوحة.
+5. **وعود السداد** — الحالة تحدث نسبة الوفاء في اللوحة.
 6. **مهام المتابعة** — مكالمات وزيارات بأولوية وحالة.
-7. **دليل الاستخدام والفحوص** — شرح خطوة بخطوة.
+7. **كشف حساب عميل** — عميل وفترة من اختيارك، افتتاحي ومدين ودائن وختامي بمعادلات.
+8. **اداء المحصلين وDSO** — مجاميع كل مسؤول ونسبة تحصيله وDSO ووعوده ومهامه.
+9. **قفل الشهر والتدقيق** — توثيق الشهور المقفلة واسباب الفتح (القفل المانع في الويب).
+10. **دليل الاستخدام والفحوص** — شرح خطوة بخطوة.
+
+وفي شيت العملاء اعمدة اجمالي الفواتير والمحصل وDSO بالعميل (بفترة اللوحة)
+واقتراح الحجز، وفي الوعود الحالة التلقائية ومسؤول التحصيل، واللوحة فيها
+حد التاخير لاقتراح الحجز و6 فحوص صفرية منها كشف العميل ومجموع AR المحصلين.
 
 الأصفر إدخال، والأزرق معادلات (`SUMIFS` / `COUNTIFS` / `INDEX`+`MATCH`)،
 وصفوف احتياطية مجهزة بمعادلات محروسة، وطباعة A4 مضبوطة لكل شيت.
 لإعادة بناء الملف: `python3 build_workbook.py` (يتطلب `openpyxl`).
 
-**CSV:** `sample-data.csv` بنفس صيغة تصدير الويب:
+**CSV:** `sample-data.csv` بصيغة الفواتير القديمة:
 `invoice_id,customer_id,customer_name,issue_date,due_date,amount,paid,balance,bucket,status`
-— والاستيراد يقبل نفس الأعمدة (المطلوب: أول خمسة + `amount`، و`paid` اختياري
-فيُنشئ تخصيصًا مستوردًا بقيمته).
+— والاستيراد يقبلها (ينشئ العميل ان غاب، و`paid` ينشئ تخصيصا)،
+ويقبل الصيغة الموحدة بعمود `record_type` لكل السجلات بعناوين عربية او انجليزية،
+وهي نفس صيغة تصدير CSV من الويب.
 
 ## التوافق
 
 واجهة عربية RTL متجاوبة من 320px حتى الشاشات الكبيرة (320/390/768/820/1024/1280/1440)،
 `viewport-fit=cover` مع هوامش أمان (safe-area)، أزرار لمس ≥44px، خط إدخال 16px،
-جداول تُمرَّر أفقيًا داخل حاويتها فقط بلا تجاوز لعرض الصفحة، ورسوم مرنة وطباعة A4.
+جداول تُمرَر أفقيًا داخل حاويتها فقط بلا تجاوز لعرض الصفحة، ورسوم مرنة وطباعة A4.
 
 ## الاختبارات
 
@@ -87,19 +126,28 @@ python3 tests/run_tests.py
 ```
 
 تتحقق من تطابق أرقام الويب وExcel وCSV والمعاينة، والمعادلات والفحوص الصفرية،
-واتجاه RTL وإعدادات الطباعة، ومتطلبات التجاوب، وصحة كود JavaScript.
+واتجاه RTL وإعدادات الطباعة، ومتطلبات التجاوب، وصحة كود JavaScript،
+ومنطق v2 في Node (استيراد عربي وانجليزي واخطاء مرقمة، نسخة JSON ورفض الغريب
+والمكرر واليتيم، تخصيص الاقدم اولا، كشف الحساب، قفل الشهر، حالة الوعد التلقائية)،
+واعادة حساب LibreOffice للوحة والفحوص الصفرية الستة والكشف واداء المحصلين.
 
 ## English summary
 
-An Arabic RTL, single-file web demo plus a 7-sheet Excel workbook for
-**customer** accounts-receivable collections and credit control: aging buckets
-as of a chosen date, promises to pay with a kept-rate, collection call/task
-follow-up, per-customer credit limits with holds and utilization alerts,
-receipt allocation to invoices including partial payments, DSO and collection
-KPIs with charts, filters, full CRUD, CSV import/export, print-ready A4,
-localStorage persistence with reset/clear, and live zero-difference checks
+An Arabic RTL, single-file web app plus a 10-sheet Excel workbook for
+**customer** accounts-receivable collections and credit control. v2 real-use
+(2026-12-27): empty start for new users with optional labelled SAMPLE and
+migration of existing browser data, double-confirm wipe (type «مسح»),
+unified Excel (.xlsx/.xls)/CSV import for customers/invoices/allocations/
+promises/tasks with AR/EN headers, preview and numbered row errors,
+local formatted multi-sheet Excel export (SpreadsheetML, no CDN), validated
+JSON backup/restore, oldest-due-first receipt allocation with preview,
+customer statements with period filter and print, promise kept/broken
+auto-status with follow-up task generation, credit-hold suggestions
+(suggest only), DSO by customer, collector performance, month lock with
+documented unlock and audit log, Arabic in-app guide, strict validation,
+aging buckets as of a chosen date, and live zero-difference checks
 (invoiced − receipts = AR; aging and customer totals reconcile to AR).
-All data is fictional SAMPLE data. Responsive from 320px to desktop, no CDN.
+SAMPLE data is fictional. Responsive from 320px to desktop, no CDN.
 
 ## المؤلف
 

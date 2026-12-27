@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Build customer-collections-credit-control.xlsx — Arabic RTL, SAMPLE data only.
 
+v2 (2026-12-27): customer statement sheet, collector performance + DSO by
+customer, promise auto-status, credit-hold suggestion, month-lock/audit sheet.
+
 Customer AR collections & credit control (distinct from supplier payables):
 aging buckets as-of a date, promises to pay, collection tasks, credit
 limits/holds/utilization, and receipt allocation to invoices (partial ok).
@@ -140,6 +143,10 @@ ALLOC = "التحصيلات والتخصيص"
 PROM = "وعود السداد"
 TASK = "مهام المتابعة"
 GUIDE = "دليل الاستخدام والفحوص"
+STMT = "كشف حساب عميل"
+PERF = "اداء المحصلين وDSO"
+LOCK = "قفل الشهر والتدقيق"
+HOLD_THRESHOLD_DAYS = 60
 
 # row capacities (seed + spare rows with guarded formulas)
 CUST_LAST, INV_LAST, ALLOC_LAST, PROM_LAST, TASK_LAST = 42, 82, 92, 42, 42
@@ -208,7 +215,7 @@ def build():
     ws.title = DASH
     setup_sheet(ws, DASH, [38, 20, 20, 16, 44], landscape=False, tab=ROSE)
     title_block(ws, "تحصيل العملاء والتحكم الائتماني — لوحة المؤشرات",
-                "بيانات تجريبية SAMPLE فقط • أصفر = إدخال • أزرق = معادلة • غيّر تاريخ التقييم تتحدث الأعمار فورًا", 5)
+                "بيانات تجريبية SAMPLE فقط • أصفر = إدخال • أزرق = معادلة • غير تاريخ التقييم تتحدث الأعمار فورًا", 5)
 
     put(ws, 4, 1, "تاريخ التقييم (As-of)", LIGHT_FILL, font=BOLD)
     put(ws, 4, 2, AS_OF, YELLOW, DATEFMT, BOLD, CENTER)
@@ -216,6 +223,9 @@ def build():
     put(ws, 5, 1, "أيام فترة المبيعات لحساب DSO", LIGHT_FILL, font=BOLD)
     put(ws, 5, 2, SALES_PERIOD_DAYS, YELLOW, MONEY, BOLD, CENTER)
     put(ws, 5, 5, "DSO = رصيد العملاء ÷ إجمالي الفواتير × أيام الفترة.", font=SMALL)
+    put(ws, 6, 1, "حد التاخير لاقتراح الحجز (يوم)", LIGHT_FILL, font=BOLD)
+    put(ws, 6, 2, HOLD_THRESHOLD_DAYS, YELLOW, MONEY, BOLD, CENTER)
+    put(ws, 6, 5, "اقتراح الحجز تنبيه فقط: استخدام فوق 100% او فاتورة متاخرة فوق هذا الحد.", font=SMALL)
 
     header_row(ws, 7, ["المؤشر", "القيمة", "", "", "طريقة الحساب"])
     ws.auto_filter.ref = None
@@ -231,12 +241,13 @@ def build():
         ("عدد العملاء", f"=COUNTA('{CUST}'!A4:A{CUST_LAST})", MONEY, "عملاء مسجلون"),
         ("فواتير مفتوحة", f"=COUNTIFS('{INV}'!H4:H{INV_LAST},\">0\")", MONEY, "رصيدها أكبر من صفر"),
         ("فواتير متأخرة", f"=COUNTIFS('{INV}'!H4:H{INV_LAST},\">0\",'{INV}'!I4:I{INV_LAST},\">0\")", MONEY, "مفتوحة وتجاوزت الاستحقاق"),
-        ("وعود قيد الانتظار (عدد)", f"=COUNTIFS('{PROM}'!F4:F{PROM_LAST},\"قيد الانتظار\")", MONEY, "من شيت وعود السداد"),
-        ("مبلغ الوعود القادمة", f"=SUMIFS('{PROM}'!E4:E{PROM_LAST},'{PROM}'!F4:F{PROM_LAST},\"قيد الانتظار\")", MONEY, "مجموع الوعود قيد الانتظار"),
-        ("نسبة الوفاء بالوعود", f"=IF((COUNTIFS('{PROM}'!F4:F{PROM_LAST},\"تم الوفاء\")+COUNTIFS('{PROM}'!F4:F{PROM_LAST},\"منكسر\"))=0,0,COUNTIFS('{PROM}'!F4:F{PROM_LAST},\"تم الوفاء\")/(COUNTIFS('{PROM}'!F4:F{PROM_LAST},\"تم الوفاء\")+COUNTIFS('{PROM}'!F4:F{PROM_LAST},\"منكسر\")))", PCT, "تم الوفاء ÷ (تم الوفاء + منكسر)"),
+        ("وعود قيد الانتظار (عدد)", f"=COUNTIFS('{PROM}'!H4:H{PROM_LAST},\"قيد الانتظار\")", MONEY, "بالحالة التلقائية من شيت وعود السداد"),
+        ("مبلغ الوعود القادمة", f"=SUMIFS('{PROM}'!E4:E{PROM_LAST},'{PROM}'!H4:H{PROM_LAST},\"قيد الانتظار\")", MONEY, "مجموع الوعود قيد الانتظار"),
+        ("نسبة الوفاء بالوعود", f"=IF((COUNTIF('{PROM}'!H4:H{PROM_LAST},\"تم الوفاء*\")+COUNTIF('{PROM}'!H4:H{PROM_LAST},\"منكسر*\"))=0,0,COUNTIF('{PROM}'!H4:H{PROM_LAST},\"تم الوفاء*\")/(COUNTIF('{PROM}'!H4:H{PROM_LAST},\"تم الوفاء*\")+COUNTIF('{PROM}'!H4:H{PROM_LAST},\"منكسر*\")))", PCT, "تم الوفاء ÷ (تم الوفاء + منكسر) بالحالة التلقائية"),
         ("مهام متابعة مفتوحة", f"=COUNTIFS('{TASK}'!G4:G{TASK_LAST},\"مفتوحة\")", MONEY, "مكالمات وزيارات ورسائل"),
         ("عملاء محجوبون ائتمانيًا", f"=COUNTIFS('{CUST}'!K4:K{CUST_LAST},\"محجوب\")", MONEY, "حالة الائتمان = محجوب"),
         ("متوسط استخدام الحد الائتماني", f"=IFERROR(AVERAGE('{CUST}'!H4:H{CUST_LAST}),0)", PCT, "متوسط (AR ÷ الحد) لكل عميل"),
+        ("اقتراحات حجز ائتماني", f"=COUNTIF('{CUST}'!P4:P{CUST_LAST},\"يقترح الحجز*\")", MONEY, "تنبيه فقط، لا حجز تلقائي"),
     ]
     for i, (label, formula, fmt, note) in enumerate(kpis):
         r = 8 + i
@@ -265,6 +276,8 @@ def build():
         ("مجموع شرائح العمر − AR", f"=SUM(B{aging_first}:B{aging_last})-B10"),
         ("مجموع AR العملاء − AR الفواتير", f"=SUM('{CUST}'!F4:F{CUST_LAST})-SUM('{INV}'!H4:H{INV_LAST})"),
         ("تخصيصات بعميل غير مطابق للفاتورة", f"=COUNTIF('{ALLOC}'!H4:H{ALLOC_LAST},\"⚠*\")"),
+        ("كشف العميل: ختامي − (افتتاحي + مدين − دائن)", f"='{STMT}'!B9-('{STMT}'!B6+'{STMT}'!B7-'{STMT}'!B8)"),
+        ("مجموع AR المحصلين − AR الفواتير", f"=SUM('{PERF}'!F4:F13)-SUM('{INV}'!H4:H{INV_LAST})"),
     ]
     for i, (label, formula) in enumerate(checks):
         r = chk + 1 + i
@@ -279,11 +292,12 @@ def build():
 
     # ---------------------------------------------------------- customers
     ws = wb.create_sheet(CUST)
-    setup_sheet(ws, CUST, [12, 30, 16, 14, 16, 16, 16, 14, 16, 13, 14, 26])
-    title_block(ws, "العملاء والحدود الائتمانية", "SAMPLE • الحد والحالة إدخال أصفر — الرصيد والاستخدام والمتاح معادلات زرقاء", 12)
+    setup_sheet(ws, CUST, [12, 30, 16, 14, 16, 16, 16, 14, 16, 13, 14, 26, 16, 16, 12, 30])
+    title_block(ws, "العملاء والحدود الائتمانية", "SAMPLE • الحد والحالة إدخال أصفر — الرصيد والاستخدام والمتاح وDSO واقتراح الحجز معادلات زرقاء", 16)
     header_row(ws, 3, ["كود العميل", "اسم العميل", "مسؤول التحصيل", "شروط الائتمان (يوم)",
                        "حد الائتمان", "رصيد AR", "المتاح من الحد", "نسبة الاستخدام",
-                       "المتأخر", "فواتير مفتوحة", "حالة الائتمان", "تنبيه"])
+                       "المتأخر", "فواتير مفتوحة", "حالة الائتمان", "تنبيه",
+                       "اجمالي الفواتير", "المحصل", "DSO بالعميل (فترة اللوحة)", "اقتراح حجز (تنبيه فقط)"])
     for r in range(4, CUST_LAST + 1):
         seed = CUSTOMERS[r - 4] if r - 4 < len(CUSTOMERS) else None
         put(ws, r, 1, seed[0] if seed else None, YELLOW, align=CENTER)
@@ -298,11 +312,15 @@ def build():
         put(ws, r, 10, f"=IF($A{r}=\"\",\"\",COUNTIFS('{INV}'!$B$4:$B${INV_LAST},$A{r},'{INV}'!$H$4:$H${INV_LAST},\">0\"))", BLUE, MONEY, align=CENTER)
         put(ws, r, 11, seed[5] if seed else None, YELLOW, align=CENTER)
         put(ws, r, 12, f"=IF($A{r}=\"\",\"\",IF($K{r}=\"محجوب\",\"⛔ محجوب — لا شحن جديد\",IF($H{r}>=0.9,\"⚠ استخدام 90%+\",IF($I{r}>0,\"متأخر — تابع التحصيل\",\"✓ ضمن الحد\"))))", BLUE)
+        put(ws, r, 13, f"=IF($A{r}=\"\",\"\",SUMIFS('{INV}'!$F$4:$F${INV_LAST},'{INV}'!$B$4:$B${INV_LAST},$A{r}))", BLUE, MONEY)
+        put(ws, r, 14, f"=IF($A{r}=\"\",\"\",SUMIFS('{ALLOC}'!$E$4:$E${ALLOC_LAST},'{ALLOC}'!$C$4:$C${ALLOC_LAST},$A{r}))", BLUE, MONEY)
+        put(ws, r, 15, f"=IF(OR($A{r}=\"\",$M{r}=0),\"\",$F{r}/$M{r}*'{DASH}'!$B$5)", BLUE, '0.0', align=CENTER)
+        put(ws, r, 16, f"=IF(OR($A{r}=\"\",$K{r}=\"محجوب\"),\"\",IF(OR($H{r}>1,SUMIFS('{INV}'!$H$4:$H${INV_LAST},'{INV}'!$B$4:$B${INV_LAST},$A{r},'{INV}'!$I$4:$I${INV_LAST},\">\"&'{DASH}'!$B$6)>0),\"يقترح الحجز — راجع العميل\",\"\"))", BLUE)
     add_validation(ws, "نشط,مراقبة,محجوب", f"K4:K{CUST_LAST}")
     ws.conditional_formatting.add(f"H4:H{CUST_LAST}",
         CellIsRule(operator="greaterThanOrEqual", formula=["0.9"],
                    fill=PatternFill("solid", fgColor="F4CCCC"), font=Font(bold=True, color="9C0006")))
-    ws.print_area = f"A1:L{CUST_LAST}"
+    ws.print_area = f"A1:P{CUST_LAST}"
 
     # ---------------------------------------------------------- invoices
     ws = wb.create_sheet(INV)
@@ -353,9 +371,10 @@ def build():
 
     # ---------------------------------------------------------- promises
     ws = wb.create_sheet(PROM)
-    setup_sheet(ws, PROM, [12, 12, 30, 14, 16, 16, 36])
-    title_block(ws, "وعود السداد", "SAMPLE • حدّث الحالة عند الوفاء أو كسر الوعد — نسبة الوفاء في اللوحة تتحدث تلقائيًا", 7)
-    header_row(ws, 3, ["كود الوعد", "كود العميل", "اسم العميل", "تاريخ الوعد", "المبلغ", "الحالة", "ملاحظة"])
+    setup_sheet(ws, PROM, [12, 12, 30, 14, 16, 16, 36, 20, 16])
+    title_block(ws, "وعود السداد", "SAMPLE • الحالة التلقائية: الوعد الفائت وفاء اذا غطته تحصيلات العميل من تاريخه حتى التقييم والا منكسر", 9)
+    header_row(ws, 3, ["كود الوعد", "كود العميل", "اسم العميل", "تاريخ الوعد", "المبلغ", "الحالة", "ملاحظة",
+                       "الحالة التلقائية", "مسؤول التحصيل"])
     for r in range(4, PROM_LAST + 1):
         seed = PROMISES[r - 4] if r - 4 < len(PROMISES) else None
         put(ws, r, 1, seed[0] if seed else None, YELLOW, align=CENTER)
@@ -365,16 +384,18 @@ def build():
         put(ws, r, 5, seed[3] if seed else None, YELLOW, MONEY)
         put(ws, r, 6, seed[4] if seed else None, YELLOW, align=CENTER)
         put(ws, r, 7, seed[5] if seed else None, YELLOW)
+        put(ws, r, 8, f"=IF($A{r}=\"\",\"\",IF($F{r}=\"تم الوفاء\",\"تم الوفاء\",IF($F{r}=\"منكسر\",\"منكسر\",IF('{DASH}'!$B$4>$D{r},IF(SUMIFS('{ALLOC}'!$E$4:$E${ALLOC_LAST},'{ALLOC}'!$C$4:$C${ALLOC_LAST},$B{r},'{ALLOC}'!$B$4:$B${ALLOC_LAST},\">=\"&$D{r},'{ALLOC}'!$B$4:$B${ALLOC_LAST},\"<=\"&'{DASH}'!$B$4)+0.005>=$E{r},\"تم الوفاء (تلقائي)\",\"منكسر (تلقائي)\"),\"قيد الانتظار\"))))", BLUE, align=CENTER)
+        put(ws, r, 9, f"=IF($A{r}=\"\",\"\",IFERROR(INDEX('{CUST}'!$C$4:$C${CUST_LAST},MATCH($B{r},'{CUST}'!$A$4:$A${CUST_LAST},0)),\"غير معروف\"))", BLUE, align=CENTER)
     add_validation(ws, "قيد الانتظار,تم الوفاء,منكسر", f"F4:F{PROM_LAST}")
     ws.conditional_formatting.add(f"F4:F{PROM_LAST}",
         FormulaRule(formula=['$F4="منكسر"'],
                     fill=PatternFill("solid", fgColor="F4CCCC"), font=Font(bold=True, color="9C0006")))
-    ws.print_area = f"A1:G{PROM_LAST}"
+    ws.print_area = f"A1:I{PROM_LAST}"
 
     # ---------------------------------------------------------- tasks
     ws = wb.create_sheet(TASK)
     setup_sheet(ws, TASK, [12, 12, 30, 16, 14, 12, 12, 44])
-    title_block(ws, "مهام ومكالمات متابعة التحصيل", "SAMPLE • رتّب يومك بالأولوية وتاريخ الاستحقاق — المهام المفتوحة تظهر في اللوحة", 8)
+    title_block(ws, "مهام ومكالمات متابعة التحصيل", "SAMPLE • رتب يومك بالأولوية وتاريخ الاستحقاق — المهام المفتوحة تظهر في اللوحة", 8)
     header_row(ws, 3, ["كود المهمة", "كود العميل", "اسم العميل", "نوع المتابعة",
                        "تاريخ الاستحقاق", "الأولوية", "الحالة", "الإجراء التالي"])
     for r in range(4, TASK_LAST + 1):
@@ -395,6 +416,81 @@ def build():
                     fill=PatternFill("solid", fgColor="F4CCCC"), font=Font(bold=True, color="9C0006")))
     ws.print_area = f"A1:H{TASK_LAST}"
 
+
+    # ---------------------------------------------------------- statement
+    ws = wb.create_sheet(STMT)
+    setup_sheet(ws, STMT, [34, 20, 20, 44], landscape=False, tab=ROSE)
+    title_block(ws, "كشف حساب عميل", "SAMPLE • اختر العميل والفترة — الافتتاحي والحركات والختامي معادلات", 4)
+    put(ws, 4, 1, "كود العميل", LIGHT_FILL, font=BOLD)
+    put(ws, 4, 2, "C001", YELLOW, font=BOLD, align=CENTER)
+    put(ws, 4, 3, f"=IFERROR(INDEX('{CUST}'!B4:B{CUST_LAST},MATCH(B4,'{CUST}'!A4:A{CUST_LAST},0)),\"غير معروف\")", BLUE, font=BOLD)
+    put(ws, 5, 1, "الفترة من / الى", LIGHT_FILL, font=BOLD)
+    put(ws, 5, 2, date(2026, 11, 1), YELLOW, DATEFMT, BOLD, CENTER)
+    put(ws, 5, 3, AS_OF, YELLOW, DATEFMT, BOLD, CENTER)
+    put(ws, 6, 1, "رصيد افتتاحي", LIGHT_FILL, font=BOLD)
+    put(ws, 6, 2, f"=SUMIFS('{INV}'!F4:F{INV_LAST},'{INV}'!B4:B{INV_LAST},$B$4,'{INV}'!D4:D{INV_LAST},\"<\"&$B$5)-SUMIFS('{ALLOC}'!E4:E{ALLOC_LAST},'{ALLOC}'!C4:C{ALLOC_LAST},$B$4,'{ALLOC}'!B4:B{ALLOC_LAST},\"<\"&$B$5)", BLUE, MONEY, BOLD, CENTER)
+    put(ws, 7, 1, "مدين الفترة (فواتير)", LIGHT_FILL, font=BOLD)
+    put(ws, 7, 2, f"=SUMIFS('{INV}'!F4:F{INV_LAST},'{INV}'!B4:B{INV_LAST},$B$4,'{INV}'!D4:D{INV_LAST},\">=\"&$B$5,'{INV}'!D4:D{INV_LAST},\"<=\"&$C$5)", BLUE, MONEY, BOLD, CENTER)
+    put(ws, 8, 1, "دائن الفترة (تحصيلات)", LIGHT_FILL, font=BOLD)
+    put(ws, 8, 2, f"=SUMIFS('{ALLOC}'!E4:E{ALLOC_LAST},'{ALLOC}'!C4:C{ALLOC_LAST},$B$4,'{ALLOC}'!B4:B{ALLOC_LAST},\">=\"&$B$5,'{ALLOC}'!B4:B{ALLOC_LAST},\"<=\"&$C$5)", BLUE, MONEY, BOLD, CENTER)
+    put(ws, 9, 1, "رصيد ختامي", ACCENT_FILL, font=WHITE_BOLD)
+    put(ws, 9, 2, "=B6+B7-B8", BLUE, MONEY, BOLD, CENTER)
+    put(ws, 9, 4, "يفحص صفرا في لوحة المؤشرات.", font=SMALL)
+    header_row(ws, 11, ["التاريخ", "المستند", "البيان", "المبلغ بالاشارة (+ فاتورة / − تحصيل)"])
+    ws.auto_filter.ref = None
+    moves = sorted(
+        [(i[2], i[0], f"فاتورة {i[0]} — {i[1]}", i[4]) for i in INVOICES]
+        + [(a[1], a[0], f"تحصيل على {a[3]} — {a[2]}", -a[4]) for a in ALLOCATIONS])
+    r = 12
+    for d0, doc, label, amt in moves:
+        put(ws, r, 1, d0, YELLOW, DATEFMT, align=CENTER)
+        put(ws, r, 2, doc, YELLOW, align=CENTER)
+        put(ws, r, 3, label, YELLOW)
+        put(ws, r, 4, amt, YELLOW, MONEY)
+        r += 1
+    put(ws, r + 1, 1, "الحركات اعلاه كل مستندات SAMPLE مرتبة بالتاريخ؛ المجاميع والافتتاحي والختامي بالمعادلات للعميل والفترة المختارين. كشف الويب يعرض حركات العميل وحده برصيد متحرك ويطبع وحده.", font=SMALL)
+    ws.merge_cells(start_row=r + 1, start_column=1, end_row=r + 1, end_column=4)
+    ws.print_area = f"A1:D{r + 1}"
+
+    # ---------------------------------------------------------- collector performance
+    ws = wb.create_sheet(PERF)
+    setup_sheet(ws, PERF, [18, 12, 16, 16, 14, 16, 16, 12, 14, 14, 14])
+    title_block(ws, "اداء المحصلين وDSO", "SAMPLE • مجاميع كل مسؤول من شيت العملاء والوعود والمهام بمعادلات", 11)
+    header_row(ws, 3, ["مسؤول التحصيل", "عملاء", "اجمالي الفواتير", "المحصل", "نسبة التحصيل",
+                       "رصيد AR", "المتأخر", "DSO", "وعود وفاء", "وعود منكسرة", "مهام مفتوحة"])
+    collectors = sorted({c[2] for c in CUSTOMERS})
+    for r in range(4, 14):
+        name = collectors[r - 4] if r - 4 < len(collectors) else None
+        put(ws, r, 1, name, YELLOW, align=CENTER)
+        put(ws, r, 2, f"=IF($A{r}=\"\",\"\",COUNTIF('{CUST}'!$C$4:$C${CUST_LAST},$A{r}))", BLUE, MONEY, align=CENTER)
+        put(ws, r, 3, f"=IF($A{r}=\"\",\"\",SUMIF('{CUST}'!$C$4:$C${CUST_LAST},$A{r},'{CUST}'!$M$4:$M${CUST_LAST}))", BLUE, MONEY)
+        put(ws, r, 4, f"=IF($A{r}=\"\",\"\",SUMIF('{CUST}'!$C$4:$C${CUST_LAST},$A{r},'{CUST}'!$N$4:$N${CUST_LAST}))", BLUE, MONEY)
+        put(ws, r, 5, f"=IF(OR($A{r}=\"\",$C{r}=0),\"\",$D{r}/$C{r})", BLUE, PCT, align=CENTER)
+        put(ws, r, 6, f"=IF($A{r}=\"\",\"\",SUMIF('{CUST}'!$C$4:$C${CUST_LAST},$A{r},'{CUST}'!$F$4:$F${CUST_LAST}))", BLUE, MONEY)
+        put(ws, r, 7, f"=IF($A{r}=\"\",\"\",SUMIF('{CUST}'!$C$4:$C${CUST_LAST},$A{r},'{CUST}'!$I$4:$I${CUST_LAST}))", BLUE, MONEY)
+        put(ws, r, 8, f"=IF(OR($A{r}=\"\",$C{r}=0),\"\",$F{r}/$C{r}*'{DASH}'!$B$5)", BLUE, '0.0', align=CENTER)
+        put(ws, r, 9, f"=IF($A{r}=\"\",\"\",COUNTIFS('{PROM}'!$I$4:$I${PROM_LAST},$A{r},'{PROM}'!$H$4:$H${PROM_LAST},\"تم الوفاء*\"))", BLUE, MONEY, align=CENTER)
+        put(ws, r, 10, f"=IF($A{r}=\"\",\"\",COUNTIFS('{PROM}'!$I$4:$I${PROM_LAST},$A{r},'{PROM}'!$H$4:$H${PROM_LAST},\"منكسر*\"))", BLUE, MONEY, align=CENTER)
+        put(ws, r, 11, f"=IF($A{r}=\"\",\"\",SUMPRODUCT(('{TASK}'!$G$4:$G${TASK_LAST}=\"مفتوحة\")*(IFERROR(INDEX('{CUST}'!$C$4:$C${CUST_LAST},MATCH('{TASK}'!$B$4:$B${TASK_LAST},'{CUST}'!$A$4:$A${CUST_LAST},0)),\"\")=$A{r})))", BLUE, MONEY, align=CENTER)
+    ws.print_area = "A1:K13"
+
+    # ---------------------------------------------------------- month lock / audit
+    ws = wb.create_sheet(LOCK)
+    setup_sheet(ws, LOCK, [18, 20, 26, 70], landscape=False, tab=ROSE)
+    title_block(ws, "قفل الشهر وسجل التدقيق", "SAMPLE • توثيق هنا، والقفل المانع للتعديل في تطبيق الويب", 4)
+    header_row(ws, 3, ["الشهر المقفل", "الحالة", "الحدث", "التفاصيل او سبب الفتح"])
+    ws.auto_filter.ref = None
+    put(ws, 4, 1, None, YELLOW, align=CENTER)
+    put(ws, 4, 2, '=IF(A4="","لا شهور مقفلة في SAMPLE","مقفل")', BLUE, align=CENTER)
+    put(ws, 4, 3, "مثال توثيق", YELLOW, align=CENTER)
+    put(ws, 4, 4, "اكتب الشهر بصيغة yyyy-mm عند قفله في الويب، وسجل سبب اي فتح هنا وفي سجل تدقيق الويب.", YELLOW)
+    for r in range(5, 15):
+        for c in range(1, 5):
+            put(ws, r, c, None, YELLOW, align=CENTER if c < 4 else RIGHT)
+    put(ws, 16, 1, "عدد الشهور الموثقة", LIGHT_FILL, font=BOLD)
+    put(ws, 16, 2, "=COUNTA(A4:A14)", BLUE, MONEY, BOLD, CENTER)
+    ws.print_area = "A1:D16"
+
     # ---------------------------------------------------------- guide
     ws = wb.create_sheet(GUIDE)
     setup_sheet(ws, GUIDE, [34, 86], landscape=False, tab=ROSE)
@@ -402,16 +498,22 @@ def build():
     rows = [
         ("الهدف", "متابعة ذمم العملاء (AR): أعمار الفواتير، وعود السداد، مهام التحصيل، الحدود الائتمانية والحجز، وتخصيص التحصيلات على الفواتير حتى لو جزئيًا."),
         ("الألوان", "الأصفر إدخال يدوي، والأزرق معادلات — لا تكتب فوق الأزرق. الصفوف الاحتياطية مجهزة بمعادلات محروسة حتى آخر صف في كل شيت."),
-        ("تاريخ التقييم", f"في «{DASH}» الخلية B4. غيّره فيتحدث عمر كل فاتورة وشريحتها وحالتها وكل مؤشرات اللوحة."),
+        ("تاريخ التقييم", f"في «{DASH}» الخلية B4. غيره فيتحدث عمر كل فاتورة وشريحتها وحالتها وكل مؤشرات اللوحة."),
         ("إضافة عميل", f"سطر جديد في «{CUST}»: الكود والاسم والمسؤول والشروط والحد والحالة. الرصيد والاستخدام والمتاح يظهران تلقائيًا."),
         ("إضافة فاتورة", f"سطر جديد في «{INV}»: الرقم وكود العميل والتاريخان والمبلغ. الاسم والمحصل والرصيد والشريحة معادلات."),
         ("تحصيل وتخصيص", f"سطر لكل تخصيص في «{ALLOC}». إيصال واحد على فاتورتين = سطران بنفس رقم التحصيل. السداد الجزئي طبيعي: الرصيد ينقص ولا تُقفل الفاتورة إلا عند الصفر."),
-        ("وعود ومهام", f"«{PROM}» لتسجيل وعد العميل وحالته، و«{TASK}» لمكالمات وزيارات المتابعة. حدّث الحالة ولا تحذف السطر، حتى تبقى نسبة الوفاء صادقة."),
+        ("وعود ومهام", f"«{PROM}» لتسجيل وعد العميل وحالته، و«{TASK}» لمكالمات وزيارات المتابعة. حدث الحالة ولا تحذف السطر، حتى تبقى نسبة الوفاء صادقة."),
         ("الحجز الائتماني", "حالة «محجوب» في شيت العملاء تعني إيقاف الشحن/البيع الآجل حتى قرار مسؤول. «مراقبة» تعني متابعة أقرب دون حجز."),
-        ("DSO", "متوسط أيام التحصيل = AR ÷ إجمالي الفواتير × أيام فترة المبيعات (B5 في اللوحة). عدّل أيام الفترة لتناسب نافذة مبيعاتك الفعلية."),
+        ("DSO", "متوسط أيام التحصيل = AR ÷ إجمالي الفواتير × أيام فترة المبيعات (B5 في اللوحة). عدل أيام الفترة لتناسب نافذة مبيعاتك الفعلية."),
         ("الفحوص الصفرية", "أسفل اللوحة أربعة فحوص يجب أن تبقى صفرًا: الفواتير−التحصيلات−الأرصدة، شرائح العمر−AR، AR العملاء−AR الفواتير، وتخصيصات بعميل غير مطابق."),
         ("رصيد سالب؟", "يعني تخصيصًا أكبر من مبلغ الفاتورة — راجع سطور التخصيص لتلك الفاتورة؛ الخلية تتلون بالأحمر."),
         ("الطباعة", "كل شيت مضبوط A4 مع عناوين مكررة وملاءمة للعرض. راجع معاينة الطباعة قبل الإرسال."),
+        ("كشف حساب عميل", f"شيت «{STMT}»: اختر كود العميل والفترة فيظهر الافتتاحي وحركات الفترة والرصيد المتحرك والختامي بمعادلات، مع فحص صفري في اللوحة."),
+        ("اداء المحصلين وDSO", f"شيت «{PERF}» يجمع الفواتير والمحصل وAR والمتأخر وDSO ونسبة التحصيل لكل مسؤول، وDSO بالعميل في شيت العملاء."),
+        ("اقتراح الحجز", "عمود في شيت العملاء ينبه فقط عند استخدام فوق 100% او تاخير فوق حد اللوحة B6، ولا يغير حالة العميل تلقائيا."),
+        ("الوعد التلقائي", "الوعد قيد الانتظار الفائت يصبح وفاء تلقائيا اذا غطته تحصيلات العميل من تاريخ الوعد حتى تاريخ التقييم، والا منكسرا تلقائيا. في الويب يولد زر مهام متابعة للمنكسر."),
+        ("قفل الشهر", f"شيت «{LOCK}» يوثق الشهور المقفلة وسجل التدقيق. القفل الفعلي المانع للتعديل في تطبيق الويب، وفتحه يحتاج سببا موثقا."),
+        ("الاستيراد والنسخ", "في الويب: استيراد Excel وCSV موحد بمعاينة واخطاء مرقمة، وتصدير Excel منسق محلي، ونسخة JSON متحقق منها، ومسح بتاكيد مزدوج."),
         ("حدود النموذج", "نموذج متابعة تحصيل وائتمان للعرض والتعلم، وليس نظامًا محاسبيًا متكاملًا ولا بديلًا عن مراجعة محاسب مختص لبيانات حقيقية."),
     ]
     r = 4

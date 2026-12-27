@@ -144,7 +144,7 @@ check("html: no external resources at all",
 
 node = shutil.which("node")
 if node:
-    js = re.search(r"<script>(.*?)</script>", html, re.S).group(1)
+    js = "\n".join(re.findall(r"<script[^>]*>(.*?)</script>", html, re.S))
     with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False, encoding="utf-8") as fh:
         fh.write(js)
         tmp = fh.name
@@ -168,7 +168,9 @@ check("csv buckets reconcile",
 # ---------------------------------------------------------------- Excel
 from openpyxl import load_workbook
 wb = load_workbook(ROOT / "customer-collections-credit-control.xlsx")
-check("excel 7 sheets", len(wb.sheetnames) == 7, str(wb.sheetnames))
+check("excel 10 sheets v2", len(wb.sheetnames) == 10, str(wb.sheetnames))
+for _sh in ["كشف حساب عميل", "اداء المحصلين وDSO", "قفل الشهر والتدقيق"]:
+    check(f"excel sheet {_sh}", _sh in wb.sheetnames)
 check("excel all sheets RTL",
       all(wb[s].sheet_view.rightToLeft for s in wb.sheetnames))
 check("excel print A4 + fitToWidth on all sheets",
@@ -220,8 +222,190 @@ for token in ["615,200", "278,700", "35.8%", "88.6", "336,500", "SAMPLE"]:
     check(f"preview contains {token}", token in preview)
 check("preview is 1200x630 svg", 'width="1200"' in preview and 'height="630"' in preview)
 
+
+# ---------------------------------------------------------------- v2 web tokens
+for token, label in [
+    ("emptyState", "empty start"), ("migrateState", "migrate existing data"),
+    ("تحميل SAMPLE الاختيارية", "optional labelled SAMPLE"),
+    ("إعادة تهيئة / مسح كل البيانات", "wipe label"),
+    ('typed!=="مسح"', "wipe typing confirm"),
+    ("importPreview", "import preview"), ("اخطاء مرقمة بالصف", "numbered row errors"),
+    ("لا يطبق شيء قبل التاكيد", "nothing applied before confirm"),
+    ("rowsFromXlsx", "xlsx import"), ("rowsFromSpreadsheetML", "xls import"),
+    ("buildExcelXml", "local SpreadsheetML export"), ("btn-export-excel", "Excel export button"),
+    ("makeBackup", "JSON backup"), ("restoreBackup", "JSON restore validated"),
+    ("planAutoAllocate", "oldest-first allocation"), ("btn-aa-preview", "auto-alloc preview"),
+    ("buildStatement", "customer statement"), ("btn-print-statement", "statement print"),
+    ("promiseAutoStatus", "promise auto status"), ("btn-promise-tasks", "follow-up task generation"),
+    ("suggestHold", "credit hold suggestion"), ("اقتراح حجز", "hold suggestion label"),
+    ("tb-dso", "DSO by customer"), ("tb-collectors", "collector performance"),
+    ("lockedMonths", "month lock"), ("سبب فتح القفل", "documented unlock"),
+    ("auditLog", "audit log"), ("guardLocked", "locked guard"),
+    ('id="guide"', "Arabic guide"), (":focus-visible", "focus outline"),
+    ("overflow-wrap:anywhere", "KPI overflow fix"),
+]:
+    check(f"v2 html: {label}", token in html)
+check("v2 html: no CDN at all", "cdn" not in html.lower() and "exceljs" not in html.lower())
+check("v2 html: no shadda", "\u0651" not in html)
+
+# ---------------------------------------------------------------- v2 Node logic
+if node:
+    logic = re.search(r'<script id="collections-logic">(.*?)</script>', html, re.S).group(1)
+    node_test = logic + r"""
+const assert = require("assert");
+const L = CollectionsLogic;
+const seed = SEED_PLACEHOLDER;
+const st = L.migrateState(JSON.parse(JSON.stringify(seed))); st.mode = "sample";
+const d = L.deriveState(st);
+assert.strictEqual(d.invoiced, 958100); assert.strictEqual(d.receipts, 342900);
+assert.strictEqual(d.ar, 615200); assert.strictEqual(d.overdue, 278700);
+assert.ok(Math.abs(d.dso - 88.6) < 0.15);
+assert.deepStrictEqual(d.aging.map(a=>a.amount), [336500,89000,136500,39000,14200]);
+assert.strictEqual(d.kept, 3); assert.strictEqual(d.broken, 1);
+assert.strictEqual(d.pendingPromises.length, 4);
+assert.ok(d.suggestedHolds.some(c=>c.code==="C003"), "C003 hold suggestion");
+assert.strictEqual(d.collectors.length, 3);
+assert.strictEqual(d.collectors.reduce((s,c)=>s+c.ar,0), 615200);
+/* empty + migrate preserve */
+const empty = L.emptyState("2026-12-26");
+assert.strictEqual(empty.customers.length + empty.invoices.length, 0);
+const legacy = L.migrateState({asOf:"2026-12-26",customers:seed.customers,invoices:seed.invoices,
+  allocations:seed.allocations,promises:seed.promises,tasks:seed.tasks});
+assert.strictEqual(legacy.mode, "migrated"); assert.strictEqual(legacy.invoices.length, 24);
+assert.deepStrictEqual(legacy.lockedMonths, []);
+/* oldest-first allocation + unallocated remainder */
+const plan = L.planAutoAllocate(st, "C007", 50000);
+assert.deepStrictEqual(plan.lines.map(l=>[l.invoice,l.amount]),
+  [["INV-1018",39000],["INV-1017",11000]]);
+assert.strictEqual(plan.unallocated, 0);
+const over = L.planAutoAllocate(st, "C007", 999999);
+assert.strictEqual(over.allocated, 79000); assert.strictEqual(over.unallocated, 920999);
+/* statement opening/moves/closing */
+const stmt = L.buildStatement(st, "C001", "2026-11-01", "2026-12-26");
+assert.strictEqual(stmt.opening, 22000); assert.strictEqual(stmt.totalDebit, 84500);
+assert.strictEqual(stmt.totalCredit, 30000); assert.strictEqual(stmt.closing, 76500);
+assert.strictEqual(stmt.moves[stmt.moves.length-1].running, stmt.closing);
+/* promise auto kept / broken */
+assert.deepStrictEqual(
+  L.promiseAutoStatus({customer:"C1",date:"2026-12-20",amount:100,status:"قيد الانتظار"},
+    [{customer:"C1",date:"2026-12-21",amount:100}], "2026-12-26"),
+  {status:"تم الوفاء", auto:true});
+assert.deepStrictEqual(
+  L.promiseAutoStatus({customer:"C1",date:"2026-12-20",amount:100,status:"قيد الانتظار"},
+    [], "2026-12-26"),
+  {status:"منكسر", auto:true});
+/* validation */
+assert.ok(L.validateCustomer({code:"C001",name:"x",collector:"y",terms:30,limit:-1,creditStatus:"نشط"}, st).length >= 2);
+assert.ok(L.validateInvoice({id:"INV-1001",customer:"C001",issue:"2026-12-10",due:"2026-12-01",amount:0}, st).length >= 3);
+assert.ok(L.validateAllocation({receipt:"R",date:"2026-12-10",customer:"C002",invoice:"INV-1001",amount:999999}, st).length >= 2);
+assert.ok(L.validatePromise({id:"P-001",customer:"ZZ",date:"bad",amount:0,status:"؟"}, st).length >= 4);
+assert.ok(L.validateTask({id:"T-001",customer:"ZZ",due:"bad",priority:"؟",status:"؟"}, st).length >= 4);
+/* month lock blocks invoice + allocation + import */
+const locked = L.migrateState(JSON.parse(JSON.stringify(seed)));
+locked.lockedMonths = ["2026-11"];
+assert.ok(L.validateInvoice({id:"INV-NEW",customer:"C001",issue:"2026-11-05",due:"2026-12-05",amount:100}, locked)
+  .some(e=>e.includes("مقفل")));
+assert.ok(L.validateAllocation({receipt:"R",date:"2026-11-05",customer:"C001",invoice:"INV-1001",amount:100}, locked)
+  .some(e=>e.includes("مقفل")));
+const lockImp = L.importPreview(L.parseCSV(
+  "record_type,id,customer,issue,due,amount\ninvoice,INV-NEW,C001,2026-11-05,2026-12-05,100"), locked);
+assert.strictEqual(lockImp.accepted.length, 0); assert.strictEqual(lockImp.rejected[0].row, 2);
+/* unified import EN headers, numbered errors, skip bad, state untouched */
+const before = JSON.stringify(empty);
+const rows = L.parseCSV([
+ "record_type,code,name,collector,terms,limit,credit_status,id,customer,issue,due,date,amount,receipt,invoice,method,status,type,priority,next,note",
+ "customer,C100,عميل اختبار,سارة,30,10000,نشط,,,,,,,,,,,,,,",
+ "invoice,,,,,,,INV-1,C100,2026-12-01,2026-12-31,,8000,,,,,,,,",
+ "invoice,,,,,,,INV-1,C100,2026-12-01,2026-12-31,,8000,,,,,,,,",
+ "invoice,,,,,,,INV-2,C999,2026-12-01,2026-11-01,,500,,,,,,,,",
+ "allocation,,,,,,,,C100,,,2026-12-10,9000,R1,INV-1,تحويل بنكي,,,,,",
+ "allocation,,,,,,,,C100,,,2026-12-10,3000,R1,INV-1,تحويل بنكي,,,,,",
+ "promise,,,,,,,P1,C100,,,2026-12-20,3000,,,,قيد الانتظار,,,,",
+ "task,,,,,,,T1,C100,,2026-12-28,,,,,,مفتوحة,مكالمة تحصيل,عالية,اتصال,"
+].join("\n"));
+const imp = L.importPreview(rows, empty);
+assert.deepStrictEqual(imp.accepted.map(x=>x.kind),
+  ["customer","invoice","allocation","promise","task"]);
+assert.deepStrictEqual(imp.rejected.map(x=>x.row), [4,5,6]);
+assert.strictEqual(JSON.stringify(empty), before, "nothing applied before confirm");
+/* Arabic headers */
+const ar = L.importPreview(L.parseCSV(
+ "نوع السجل,كود العميل,اسم العميل,مسؤول التحصيل,شروط الائتمان,حد الائتمان,حالة الائتمان\nعميل,C200,عميل عربي,منى,14,5000,مراقبة"), empty);
+assert.strictEqual(ar.accepted.length, 1); assert.strictEqual(ar.accepted[0].data.code, "C200");
+/* legacy invoice CSV with paid */
+const leg = L.importPreview(L.parseCSV(
+ "invoice_id,customer_id,customer_name,issue_date,due_date,amount,paid\nINV-9,C300,عميل قديم,2026-12-01,2026-12-31,1000,400"), empty);
+assert.strictEqual(leg.rejected.length, 0); assert.strictEqual(leg.accepted.length, 3);
+/* backup roundtrip + foreign / duplicate / orphan rejection */
+const restored = L.restoreBackup(L.makeBackup(st));
+assert.strictEqual(restored.invoices.length, 24);
+assert.throws(()=>L.restoreBackup({app:"other-app",state:st}), /تطبيق اخر/);
+const dupState = JSON.parse(JSON.stringify(st)); dupState.customers.push(dupState.customers[0]);
+assert.throws(()=>L.restoreBackup({app:"customer-collections-credit-control",state:dupState}), /مكرر/);
+const orphan = JSON.parse(JSON.stringify(st));
+orphan.invoices.push({id:"INV-Z",customer:"ZZ",issue:"2026-01-01",due:"2026-01-02",amount:10});
+assert.throws(()=>L.restoreBackup({state:orphan}), /غير معروف/);
+/* formatted Excel export + unified CSV roundtrip */
+const sheets = L.exportSheets(st);
+assert.strictEqual(sheets.length, 10);
+assert.ok(sheets.some(s=>s.name==="كشوف العملاء"));
+const xml = L.buildExcelXml(sheets);
+assert.ok(xml.includes("<Workbook") && xml.includes("كشوف العملاء") && !xml.includes("cdn"));
+const csvRows = L.unifiedCsv(st);
+const reimp = L.importPreview(csvRows, L.emptyState("2026-12-26"));
+assert.strictEqual(reimp.rejected.length, 0, JSON.stringify(reimp.rejected));
+assert.strictEqual(reimp.accepted.length, 8+24+15+8+8);
+console.log("NODE_LOGIC_OK");
+"""
+    node_test = node_test.replace("SEED_PLACEHOLDER", json.dumps(seed, ensure_ascii=False))
+    with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False, encoding="utf-8") as fh:
+        fh.write(node_test); tmp = fh.name
+    r = subprocess.run([node, tmp], capture_output=True, text=True)
+    check("v2 Node logic import/backup/allocation/statement/lock",
+          r.returncode == 0 and "NODE_LOGIC_OK" in r.stdout,
+          (r.stdout + r.stderr)[:600])
+
+# ---------------------------------------------------------------- LibreOffice recalc
+soffice = shutil.which("libreoffice") or shutil.which("soffice")
+if soffice:
+    with tempfile.TemporaryDirectory() as td:
+        r = subprocess.run([soffice, "--headless", "--calc", "--convert-to", "xlsx",
+                            "--outdir", td,
+                            str(ROOT / "customer-collections-credit-control.xlsx")],
+                           capture_output=True, text=True, timeout=180)
+        out = Path(td) / "customer-collections-credit-control.xlsx"
+        check("LibreOffice recalc converts", r.returncode == 0 and out.is_file(),
+              (r.stdout + r.stderr)[:300])
+        if out.is_file():
+            from openpyxl import load_workbook as _lw
+            calc = _lw(out, data_only=True)
+            dash_c = calc["لوحة المؤشرات"]
+            check("LibreOffice KPIs", dash_c["B8"].value == 958100
+                  and dash_c["B9"].value == 342900 and dash_c["B10"].value == 615200
+                  and dash_c["B11"].value == 278700
+                  and abs(dash_c["B15"].value - 88.6) < 0.15,
+                  str([dash_c[c].value for c in ("B8","B9","B10","B11","B15")]))
+            zero_vals = [dash_c.cell(rr, 2).value for rr in range(35, 41)]
+            check("LibreOffice 6 zero checks", all(
+                isinstance(v, (int, float)) and abs(v) < 0.01 for v in zero_vals),
+                str(zero_vals))
+            stmt_ws = calc["كشف حساب عميل"]
+            check("LibreOffice statement C001",
+                  stmt_ws["B6"].value == 22000 and stmt_ws["B9"].value == 76500,
+                  str([stmt_ws["B6"].value, stmt_ws["B9"].value]))
+            perf = calc["اداء المحصلين وDSO"]
+            check("LibreOffice collector AR sums to AR",
+                  sum(perf.cell(rr, 6).value or 0 for rr in range(4, 7)) == 615200)
+            errors = [c.value for ws in calc.worksheets for row in ws.iter_rows()
+                      for c in row if isinstance(c.value, str)
+                      and c.value.startswith("#")]
+            check("LibreOffice no formula errors", not errors, str(errors[:5]))
+else:
+    print("  skip LibreOffice recalc (not available)")
+
 print(f"\n{CHECKS - len(FAILURES)}/{CHECKS} checks passed")
 if FAILURES:
     print("FAILED:", ", ".join(FAILURES))
     sys.exit(1)
 print("ALL TESTS PASSED")
+
