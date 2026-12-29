@@ -16,7 +16,7 @@
   <text x="1016" y="76" text-anchor="middle" font-family="Segoe UI, Tahoma, Arial, sans-serif" font-size="19" font-weight="700" fill="#ffffff">SAMPLE — بيانات تجريبية</text>
 
   <text x="1152" y="150" text-anchor="end" font-family="Segoe UI, Tahoma, Arial, sans-serif" font-size="52" font-weight="800" fill="#ffffff">تحصيل العملاء والتحكم الائتماني</text>
-  <text x="1152" y="194" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="24" fill="#d9d2ee">Customer Collections &amp; Credit Control — AR Aging · Promises · Credit Holds · DSO</text>
+  <text x="1152" y="194" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="24" fill="#d9d2ee">Customer Collections &amp; Credit Control v3 — Reminder Ladder · Disputes · Credit Check · Forecast</text>
 
   <!-- KPI cards (SAMPLE seed values) -->
   <g font-family="Segoe UI, Tahoma, Arial, sans-serif">
@@ -66,5 +66,5 @@
   </g>
 
   <text x="48" y="596" font-family="Segoe UI, Tahoma, Arial, sans-serif" font-size="20" fill="#d9d2ee">أحمد عزت أحمد — محاسب، القاهرة وعن بُعد · ahmedezzat72.github.io</text>
-  <text x="1152" y="596" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="18" fill="#d9a0a8">Web + Excel · Arabic RTL · Zero-difference checks ✓</text>
+  <text x="1152" y="596" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="18" fill="#d9a0a8">Web + Excel v3 · Arabic RTL · Forecast 212,500 · Zero checks ✓</text>
 </svg>

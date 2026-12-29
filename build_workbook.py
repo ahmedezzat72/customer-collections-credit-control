@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Build customer-collections-credit-control.xlsx — Arabic RTL, SAMPLE data only.
 
-v2 (2026-12-27): customer statement sheet, collector performance + DSO by
-customer, promise auto-status, credit-hold suggestion, month-lock/audit sheet.
+v3 (2026-12-29): Home sheet first with links to every sheet, reminder ladder,
+customer disputes/deductions, contact log, credit check + risk grades and
+4-week collection forecast. Guide sheet last. v2 statement/collector/lock kept.
 
 Customer AR collections & credit control (distinct from supplier payables):
 aging buckets as-of a date, promises to pay, collection tasks, credit
@@ -27,15 +28,15 @@ SALES_PERIOD_DAYS = 138  # earliest sample invoice (2026-08-10) -> as-of date
 # ---------------------------------------------------------------- SAMPLE seed
 # Fictional SAMPLE data only — no real company or customer data.
 CUSTOMERS = [
-    # code, name, collector, terms_days, credit_limit, credit_status
-    ("C001", "شركة النيل للتجارة", "سارة محمود", 30, 120000, "نشط"),
-    ("C002", "مجموعة الأهرام للتوزيع", "كريم عادل", 45, 130000, "مراقبة"),
-    ("C003", "مؤسسة الدلتا للأغذية", "منى سامي", 30, 60000, "مراقبة"),
-    ("C004", "شركة البحر الأحمر للضيافة", "سارة محمود", 60, 200000, "نشط"),
-    ("C005", "متاجر القاهرة الحديثة", "كريم عادل", 21, 50000, "نشط"),
-    ("C006", "شركة الوادي للتوريدات", "منى سامي", 30, 90000, "نشط"),
-    ("C007", "مجموعة الصحراء اللوجستية", "كريم عادل", 45, 85000, "محجوب"),
-    ("C008", "شركة الشمس للإلكترونيات", "سارة محمود", 14, 55000, "نشط"),
+    # code, name, collector, terms_days, credit_limit, credit_status, group, pending_exposure, reminders
+    ("C001", "شركة النيل للتجارة", "سارة محمود", 30, 120000, "نشط", "تجزئة", 0, "مفعلة"),
+    ("C002", "مجموعة الأهرام للتوزيع", "كريم عادل", 45, 130000, "مراقبة", "توزيع", 18000, "مفعلة"),
+    ("C003", "مؤسسة الدلتا للأغذية", "منى سامي", 30, 60000, "مراقبة", "اغذية", 0, "مفعلة"),
+    ("C004", "شركة البحر الأحمر للضيافة", "سارة محمود", 60, 200000, "نشط", "ضيافة", 35000, "مفعلة"),
+    ("C005", "متاجر القاهرة الحديثة", "كريم عادل", 21, 50000, "نشط", "تجزئة", 0, "موقوفة"),
+    ("C006", "شركة الوادي للتوريدات", "منى سامي", 30, 90000, "نشط", "توريدات", 6000, "مفعلة"),
+    ("C007", "مجموعة الصحراء اللوجستية", "كريم عادل", 45, 85000, "محجوب", "لوجستيات", 12000, "مفعلة"),
+    ("C008", "شركة الشمس للإلكترونيات", "سارة محمود", 14, 55000, "نشط", "الكترونيات", 0, "مفعلة"),
 ]
 
 INVOICES = [
@@ -109,6 +110,24 @@ TASKS = [
     ("T-008", "C005", "مكالمة تحصيل", date(2026, 12, 27), "عالية", "مفتوحة", "تأكيد وعد P-007 قبل نهاية اليوم"),
 ]
 
+DISPUTES = [
+    # id, invoice, customer, amount, reason, owner, opened, deadline, status, evidence, note
+    ("D-001", "INV-1006", "C002", 6000, "فرق سعر", "كريم عادل", date(2026, 12, 10), date(2026, 12, 30), "غير صحيح قيد الاسترداد", "قائمة اسعار متفق عليها", "العميل خصم عند السداد الجزئي"),
+    ("D-002", "INV-1009", "C003", 4200, "نقص كمية", "منى سامي", date(2026, 11, 28), date(2026, 12, 20), "مفتوح", "اذن تسليم موقع", "فات موعد القرار ويحتاج تصعيد"),
+    ("D-003", "INV-1012", "C004", 5000, "خصم ترويجي", "سارة محمود", date(2026, 12, 5), date(2027, 1, 4), "صحيح لصالح العميل", "اتفاق عرض موسمي", "ينتظر اعتماد تسوية"),
+    ("D-004", "INV-1018", "C007", 9000, "تلف", "كريم عادل", date(2026, 10, 15), date(2026, 11, 15), "مشطوب", "محضر تلف", "شطب معتمد في المثال"),
+    ("D-005", "INV-1003", "C001", 3000, "خصم سداد مبكر", "سارة محمود", date(2026, 11, 20), date(2026, 12, 5), "تم الاسترداد", "شروط فاتورة", "خصم خارج مدة الخصم وتم استرداده"),
+]
+CONTACTS = [
+    # id, customer, invoice, date, channel, outcome, next_date, owner
+    ("CT-001", "C003", "INV-1009", date(2026, 12, 24), "مكالمة", "مراجعة اذن التسليم ورد نهائي", date(2026, 12, 27), "منى سامي"),
+    ("CT-002", "C007", "INV-1017", date(2026, 12, 23), "زيارة", "طلب جدول سداد مكتوب", date(2026, 12, 30), "كريم عادل"),
+    ("CT-003", "C002", "INV-1005", date(2026, 12, 21), "بريد الكتروني", "تاكيد وعد السداد", date(2026, 12, 28), "كريم عادل"),
+    ("CT-004", "C001", "INV-1001", date(2026, 12, 24), "مكالمة", "تاكيد الاستحقاق القادم", date(2026, 12, 29), "سارة محمود"),
+    ("CT-005", "C006", "INV-1016", date(2026, 12, 18), "بريد الكتروني", "تذكير بالفاتورة المتأخرة", date(2026, 12, 27), "منى سامي"),
+    ("CT-006", "C008", "INV-1020", date(2026, 12, 20), "مكالمة", "وصل سداد جزئي ووعد بالباقي", None, "سارة محمود"),
+]
+
 BUCKETS = ["جاري (غير مستحق)", "1-30 يوم", "31-60 يوم", "61-90 يوم", "أكثر من 90 يوم"]
 
 # ------------------------------------------------------------------- styling
@@ -136,6 +155,7 @@ MONEY = '#,##0'
 PCT = '0.0%'
 DATEFMT = 'yyyy-mm-dd'
 
+HOME = "الرئيسية"
 DASH = "لوحة المؤشرات"
 CUST = "العملاء"
 INV = "الفواتير والأعمار"
@@ -146,10 +166,16 @@ GUIDE = "دليل الاستخدام والفحوص"
 STMT = "كشف حساب عميل"
 PERF = "اداء المحصلين وDSO"
 LOCK = "قفل الشهر والتدقيق"
+CAD = "سلم التذكير"
+DISP = "النزاعات والخصومات"
+CONT = "سجل التواصل"
+CREDIT = "فحص الائتمان والمخاطر"
+FORECAST = "توقع التحصيل"
 HOLD_THRESHOLD_DAYS = 60
 
 # row capacities (seed + spare rows with guarded formulas)
 CUST_LAST, INV_LAST, ALLOC_LAST, PROM_LAST, TASK_LAST = 42, 82, 92, 42, 42
+DISP_LAST, CONT_LAST = 42, 62
 
 
 def setup_sheet(ws, title, widths, landscape=True, tab=INDIGO2):
@@ -210,9 +236,54 @@ def add_validation(ws, formula, rng):
 def build():
     wb = Workbook()
 
-    # ---------------------------------------------------------- dashboard
+    # ---------------------------------------------------------- home (first)
     ws = wb.active
-    ws.title = DASH
+    ws.title = HOME
+    setup_sheet(ws, HOME, [34, 22, 72], landscape=False, tab=ROSE)
+    title_block(ws, "تحصيل العملاء والتحكم الائتماني — الرئيسية",
+                "SAMPLE فقط • ابدأ من هنا، وكل شيت فيه رابط رجوع للرئيسية • اصفر ادخال وازرق معادلات", 3)
+    put(ws, 4, 1, "رصيد العملاء AR", LIGHT_FILL, font=BOLD)
+    put(ws, 4, 2, f"='{DASH}'!B10", BLUE, MONEY, BOLD, CENTER)
+    put(ws, 4, 3, "من لوحة المؤشرات عند تاريخ التقييم.", font=SMALL)
+    put(ws, 5, 1, "المتأخر", LIGHT_FILL, font=BOLD)
+    put(ws, 5, 2, f"='{DASH}'!B11", BLUE, MONEY, BOLD, CENTER)
+    put(ws, 5, 3, "راجع سلم التذكير لترتيب اجراء اليوم.", font=SMALL)
+    put(ws, 6, 1, "نزاعات مفتوحة", LIGHT_FILL, font=BOLD)
+    put(ws, 6, 2, f"=COUNTIFS('{DISP}'!I4:I{DISP_LAST},\"مفتوح\")+COUNTIFS('{DISP}'!I4:I{DISP_LAST},\"غير صحيح قيد الاسترداد\")", BLUE, MONEY, BOLD, CENTER)
+    put(ws, 6, 3, "النزاع لا يغير رصيد العميل حتى اعتماد تسوية.", font=SMALL)
+    put(ws, 7, 1, "توقع تحصيل 4 اسابيع", LIGHT_FILL, font=BOLD)
+    put(ws, 7, 2, f"='{FORECAST}'!F8", BLUE, MONEY, BOLD, CENTER)
+    put(ws, 7, 3, "وعود قادمة زائد مستحق غير موعود من غير ازدواج.", font=SMALL)
+    header_row(ws, 9, ["الشيت", "افتح", "يستخدم في ايه"])
+    ws.auto_filter.ref = None
+    home_rows = [
+        (DASH, "المؤشرات والاعمار والفحوص الصفرية وتاريخ التقييم"),
+        (CUST, "العملاء والحدود والتعرض القادم والمجموعة والتذكير"),
+        (INV, "الفواتير والارصدة وشرائح العمر"),
+        (ALLOC, "التحصيلات وتخصيصها على الفواتير"),
+        (PROM, "وعود السداد وحالتها التلقائية"),
+        (TASK, "مهام ومكالمات المتابعة"),
+        (CAD, "مرحلة كل فاتورة مفتوحة والاجراء المقترح وسبب الايقاف المؤقت"),
+        (DISP, "نزاعات وخصومات العميل بالسبب والمالك وموعد القرار والدليل"),
+        (CONT, "سجل التواصل والنتيجة والمتابعة التالية"),
+        (CREDIT, "فحص قبل بيع مقترح ودرجات مخاطر وسلوك سداد"),
+        (FORECAST, "توقع تحصيل 4 اسابيع من غير ازدواج"),
+        (STMT, "كشف حساب عميل بفترة"),
+        (PERF, "اداء المحصلين وDSO"),
+        (LOCK, "توثيق قفل الشهر وسجل التدقيق"),
+        (GUIDE, "الدليل والفحوص وحدود النموذج — اخر شيت"),
+    ]
+    for i, (sheet, purpose) in enumerate(home_rows):
+        r = 10 + i
+        put(ws, r, 1, sheet, LIGHT_FILL if i % 2 == 0 else None, font=BOLD)
+        c = put(ws, r, 2, "افتح الشيت", BLUE, font=BOLD, align=CENTER)
+        c.hyperlink = f"#'{sheet}'!A1"
+        c.font = Font(name="Calibri", bold=True, color="1D5FAE", underline="single")
+        put(ws, r, 3, purpose)
+    ws.print_area = f"A1:C{9 + len(home_rows)}"
+
+    # ---------------------------------------------------------- dashboard
+    ws = wb.create_sheet(DASH)
     setup_sheet(ws, DASH, [38, 20, 20, 16, 44], landscape=False, tab=ROSE)
     title_block(ws, "تحصيل العملاء والتحكم الائتماني — لوحة المؤشرات",
                 "بيانات تجريبية SAMPLE فقط • أصفر = إدخال • أزرق = معادلة • غير تاريخ التقييم تتحدث الأعمار فورًا", 5)
@@ -278,6 +349,9 @@ def build():
         ("تخصيصات بعميل غير مطابق للفاتورة", f"=COUNTIF('{ALLOC}'!H4:H{ALLOC_LAST},\"⚠*\")"),
         ("كشف العميل: ختامي − (افتتاحي + مدين − دائن)", f"='{STMT}'!B9-('{STMT}'!B6+'{STMT}'!B7-'{STMT}'!B8)"),
         ("مجموع AR المحصلين − AR الفواتير", f"=SUM('{PERF}'!F4:F13)-SUM('{INV}'!H4:H{INV_LAST})"),
+        ("تعرض العملاء − AR − التعرض القادم", f"=SUM('{CUST}'!T4:T{CUST_LAST})-B10-SUM('{CUST}'!R4:R{CUST_LAST})"),
+        ("اسابيع التوقع − اجمالي التوقع", f"=SUM('{FORECAST}'!F4:F7)-'{FORECAST}'!F8"),
+        ("نزاعات مفتوحة بالحالات − عد اللوحة", f"=(COUNTIF('{DISP}'!I4:I{DISP_LAST},\"مفتوح\")+COUNTIF('{DISP}'!I4:I{DISP_LAST},\"غير صحيح قيد الاسترداد\"))-'{HOME}'!B6"),
     ]
     for i, (label, formula) in enumerate(checks):
         r = chk + 1 + i
@@ -292,12 +366,14 @@ def build():
 
     # ---------------------------------------------------------- customers
     ws = wb.create_sheet(CUST)
-    setup_sheet(ws, CUST, [12, 30, 16, 14, 16, 16, 16, 14, 16, 13, 14, 26, 16, 16, 12, 30])
-    title_block(ws, "العملاء والحدود الائتمانية", "SAMPLE • الحد والحالة إدخال أصفر — الرصيد والاستخدام والمتاح وDSO واقتراح الحجز معادلات زرقاء", 16)
+    setup_sheet(ws, CUST, [12, 30, 16, 14, 16, 16, 16, 14, 16, 13, 14, 26, 16, 16, 12, 30, 14, 16, 12, 16, 16, 12, 12])
+    title_block(ws, "العملاء والحدود الائتمانية", "SAMPLE • الحد والحالة والمجموعة والتعرض القادم والتذكير إدخال أصفر — الرصيد والتعرض والمتاح وDSO والمخاطر معادلات زرقاء", 23)
     header_row(ws, 3, ["كود العميل", "اسم العميل", "مسؤول التحصيل", "شروط الائتمان (يوم)",
                        "حد الائتمان", "رصيد AR", "المتاح من الحد", "نسبة الاستخدام",
                        "المتأخر", "فواتير مفتوحة", "حالة الائتمان", "تنبيه",
-                       "اجمالي الفواتير", "المحصل", "DSO بالعميل (فترة اللوحة)", "اقتراح حجز (تنبيه فقط)"])
+                       "اجمالي الفواتير", "المحصل", "DSO بالعميل (فترة اللوحة)", "اقتراح حجز (تنبيه فقط)",
+                       "المجموعة", "تعرض قادم لم يفوتر", "التذكير", "اجمالي التعرض", "المتاح بعد التعرض",
+                       "نقاط المخاطر", "درجة المخاطر"])
     for r in range(4, CUST_LAST + 1):
         seed = CUSTOMERS[r - 4] if r - 4 < len(CUSTOMERS) else None
         put(ws, r, 1, seed[0] if seed else None, YELLOW, align=CENTER)
@@ -316,11 +392,19 @@ def build():
         put(ws, r, 14, f"=IF($A{r}=\"\",\"\",SUMIFS('{ALLOC}'!$E$4:$E${ALLOC_LAST},'{ALLOC}'!$C$4:$C${ALLOC_LAST},$A{r}))", BLUE, MONEY)
         put(ws, r, 15, f"=IF(OR($A{r}=\"\",$M{r}=0),\"\",$F{r}/$M{r}*'{DASH}'!$B$5)", BLUE, '0.0', align=CENTER)
         put(ws, r, 16, f"=IF(OR($A{r}=\"\",$K{r}=\"محجوب\"),\"\",IF(OR($H{r}>1,SUMIFS('{INV}'!$H$4:$H${INV_LAST},'{INV}'!$B$4:$B${INV_LAST},$A{r},'{INV}'!$I$4:$I${INV_LAST},\">\"&'{DASH}'!$B$6)>0),\"يقترح الحجز — راجع العميل\",\"\"))", BLUE)
+        put(ws, r, 17, seed[6] if seed else None, YELLOW, align=CENTER)
+        put(ws, r, 18, seed[7] if seed else None, YELLOW, MONEY)
+        put(ws, r, 19, seed[8] if seed else None, YELLOW, align=CENTER)
+        put(ws, r, 20, f"=IF($A{r}=\"\",\"\",$F{r}+MAX(0,$R{r}))", BLUE, MONEY, BOLD)
+        put(ws, r, 21, f"=IF($A{r}=\"\",\"\",$E{r}-$T{r})", BLUE, MONEY)
+        put(ws, r, 22, f"=IF($A{r}=\"\",\"\",MIN(100,(IF($E{r}=0,0,IF($T{r}/$E{r}>1,30,IF($T{r}/$E{r}>0.9,22,IF($T{r}/$E{r}>0.75,14,IF($T{r}/$E{r}>0.5,7,0))))))+(IF($F{r}=0,0,IF($I{r}/$F{r}>0.5,25,IF($I{r}/$F{r}>0.25,16,IF($I{r}>0,8,0)))))+(IF(SUMIFS('{INV}'!$H$4:$H${INV_LAST},'{INV}'!$B$4:$B${INV_LAST},$A{r},'{INV}'!$I$4:$I${INV_LAST},\">90\")>0,20,IF(SUMIFS('{INV}'!$H$4:$H${INV_LAST},'{INV}'!$B$4:$B${INV_LAST},$A{r},'{INV}'!$I$4:$I${INV_LAST},\">60\")>0,15,IF(SUMIFS('{INV}'!$H$4:$H${INV_LAST},'{INV}'!$B$4:$B${INV_LAST},$A{r},'{INV}'!$I$4:$I${INV_LAST},\">30\")>0,10,IF($I{r}>0,5,0)))))+MIN(16,COUNTIFS('{PROM}'!$B$4:$B${PROM_LAST},$A{r},'{PROM}'!$H$4:$H${PROM_LAST},\"منكسر*\")*8)+(IF(COUNTIFS('{DISP}'!$C$4:$C${DISP_LAST},$A{r},'{DISP}'!$I$4:$I${DISP_LAST},\"مفتوح\")+COUNTIFS('{DISP}'!$C$4:$C${DISP_LAST},$A{r},'{DISP}'!$I$4:$I${DISP_LAST},\"غير صحيح قيد الاسترداد\")>0,7,0))+(IF($K{r}=\"محجوب\",15,IF($K{r}=\"مراقبة\",7,0)))))", BLUE, MONEY, align=CENTER)
+        put(ws, r, 23, f"=IF($A{r}=\"\",\"\",IF($V{r}<20,\"A\",IF($V{r}<40,\"B\",IF($V{r}<60,\"C\",IF($V{r}<80,\"D\",\"E\")))))", BLUE, font=BOLD, align=CENTER)
     add_validation(ws, "نشط,مراقبة,محجوب", f"K4:K{CUST_LAST}")
+    add_validation(ws, "مفعلة,موقوفة", f"S4:S{CUST_LAST}")
     ws.conditional_formatting.add(f"H4:H{CUST_LAST}",
         CellIsRule(operator="greaterThanOrEqual", formula=["0.9"],
                    fill=PatternFill("solid", fgColor="F4CCCC"), font=Font(bold=True, color="9C0006")))
-    ws.print_area = f"A1:P{CUST_LAST}"
+    ws.print_area = f"A1:W{CUST_LAST}"
 
     # ---------------------------------------------------------- invoices
     ws = wb.create_sheet(INV)
@@ -352,10 +436,11 @@ def build():
 
     # ---------------------------------------------------------- allocations
     ws = wb.create_sheet(ALLOC)
-    setup_sheet(ws, ALLOC, [14, 14, 12, 14, 17, 18, 30, 16])
-    title_block(ws, "التحصيلات وتخصيصها على الفواتير", "SAMPLE • كل سطر تخصيص: إيصال واحد قد يُقسم على أكثر من فاتورة، والفاتورة قد تُسدد جزئيًا", 8)
+    setup_sheet(ws, ALLOC, [14, 14, 12, 14, 17, 18, 30, 16, 16, 16, 18])
+    title_block(ws, "التحصيلات وتخصيصها على الفواتير", "SAMPLE • كل سطر تخصيص: إيصال واحد قد يُقسم على أكثر من فاتورة، والفاتورة قد تُسدد جزئيًا", 11)
     header_row(ws, 3, ["رقم التحصيل", "التاريخ", "كود العميل", "رقم الفاتورة",
-                       "المبلغ المخصص", "وسيلة السداد", "ملاحظة", "فحص العميل"])
+                       "المبلغ المخصص", "وسيلة السداد", "ملاحظة", "فحص العميل",
+                       "ايام بعد الاستحقاق", "مبلغ في الموعد", "ايام مرجحة بالمبلغ"])
     for r in range(4, ALLOC_LAST + 1):
         seed = ALLOCATIONS[r - 4] if r - 4 < len(ALLOCATIONS) else None
         put(ws, r, 1, seed[0] if seed else None, YELLOW, align=CENTER)
@@ -366,8 +451,11 @@ def build():
         put(ws, r, 6, seed[5] if seed else None, YELLOW, align=CENTER)
         put(ws, r, 7, seed[6] if seed else None, YELLOW)
         put(ws, r, 8, f"=IF($A{r}=\"\",\"\",IF(IFERROR(INDEX('{INV}'!$B$4:$B${INV_LAST},MATCH($D{r},'{INV}'!$A$4:$A${INV_LAST},0)),\"\")=$C{r},\"✓ مطابق\",\"⚠ غير مطابق\"))", BLUE, align=CENTER)
+        put(ws, r, 9, f"=IF($A{r}=\"\",\"\",$B{r}-IFERROR(INDEX('{INV}'!$E$4:$E${INV_LAST},MATCH($D{r},'{INV}'!$A$4:$A${INV_LAST},0)),$B{r}))", BLUE, MONEY, align=CENTER)
+        put(ws, r, 10, f"=IF($A{r}=\"\",\"\",IF($I{r}<=0,$E{r},0))", BLUE, MONEY)
+        put(ws, r, 11, f"=IF($A{r}=\"\",0,$I{r}*$E{r})", BLUE, MONEY)
     add_validation(ws, "تحويل بنكي,شيك,نقدي,محفظة إلكترونية", f"F4:F{ALLOC_LAST}")
-    ws.print_area = f"A1:H{ALLOC_LAST}"
+    ws.print_area = f"A1:K{ALLOC_LAST}"
 
     # ---------------------------------------------------------- promises
     ws = wb.create_sheet(PROM)
@@ -491,7 +579,153 @@ def build():
     put(ws, 16, 2, "=COUNTA(A4:A14)", BLUE, MONEY, BOLD, CENTER)
     ws.print_area = "A1:D16"
 
-    # ---------------------------------------------------------- guide
+
+    # ---------------------------------------------------------- reminder ladder
+    ws = wb.create_sheet(CAD)
+    setup_sheet(ws, CAD, [14, 12, 28, 16, 14, 16, 13, 22, 38, 16, 42])
+    title_block(ws, "سلم التذكير والتصعيد", "SAMPLE • مرحلة محسوبة من الاستحقاق — لا ارسال تلقائي، والايقاف المؤقت له سبب ظاهر", 11)
+    header_row(ws, 3, ["الفاتورة", "كود العميل", "اسم العميل", "المسؤول", "الاستحقاق", "الرصيد",
+                       "ايام التأخير", "المرحلة", "الاجراء المقترح", "الحالة", "سبب الايقاف المؤقت"])
+    for r in range(4, 46):
+        ir = r  # same row in invoices sheet
+        put(ws, r, 1, f"=IF('{INV}'!A{ir}=\"\",\"\",'{INV}'!A{ir})", BLUE, align=CENTER)
+        put(ws, r, 2, f"=IF($A{r}=\"\",\"\",'{INV}'!B{ir})", BLUE, align=CENTER)
+        put(ws, r, 3, f"=IF($A{r}=\"\",\"\",'{INV}'!C{ir})", BLUE)
+        put(ws, r, 4, f"=IF($A{r}=\"\",\"\",IFERROR(INDEX('{CUST}'!$C$4:$C${CUST_LAST},MATCH($B{r},'{CUST}'!$A$4:$A${CUST_LAST},0)),\"غير معروف\"))", BLUE, align=CENTER)
+        put(ws, r, 5, f"=IF($A{r}=\"\",\"\",'{INV}'!E{ir})", BLUE, DATEFMT, align=CENTER)
+        put(ws, r, 6, f"=IF($A{r}=\"\",\"\",'{INV}'!H{ir})", BLUE, MONEY)
+        put(ws, r, 7, f"=IF($A{r}=\"\",\"\",MAX(0,'{DASH}'!$B$4-$E{r}))", BLUE, MONEY, align=CENTER)
+        put(ws, r, 8, f"=IF(OR($A{r}=\"\",$F{r}<=0),\"\",IF($E{r}-'{DASH}'!$B$4>3,\"لا اجراء بعد\",IF($E{r}-'{DASH}'!$B$4>=1,\"تذكير قبل الاستحقاق\",IF($E{r}='{DASH}'!$B$4,\"يوم الاستحقاق\",IF($G{r}<=7,\"تذكير اول\",IF($G{r}<=14,\"متابعة\",IF($G{r}<=29,\"مكالمة وكشف حساب\",IF($G{r}<=59,\"اشعار رسمي\",\"تصعيد ومراجعة حجز\"))))))))", BLUE, align=CENTER)
+        put(ws, r, 9, f"=IF($H{r}=\"\",\"\",IF($H{r}=\"تذكير قبل الاستحقاق\",\"تاكيد الاستحقاق ووسيلة السداد\",IF($H{r}=\"يوم الاستحقاق\",\"تاكيد السداد اليوم\",IF($H{r}=\"تذكير اول\",\"تذكير ودي مع رقم الفاتورة والمبلغ\",IF($H{r}=\"متابعة\",\"اتصال وطلب موعد سداد واضح\",IF($H{r}=\"مكالمة وكشف حساب\",\"مكالمة وارسال كشف حساب وطلب وعد مكتوب\",IF($H{r}=\"اشعار رسمي\",\"اشعار رسمي ومراجعة حد الائتمان\",IF($H{r}=\"تصعيد ومراجعة حجز\",\"تصعيد للمسؤول ومراجعة الحجز قبل بيع جديد\",\"انتظر قرب الاستحقاق\"))))))))", BLUE)
+        put(ws, r, 11, f"=IF($H{r}=\"\",\"\",TRIM(IF(IFERROR(INDEX('{CUST}'!$S$4:$S${CUST_LAST},MATCH($B{r},'{CUST}'!$A$4:$A${CUST_LAST},0)),\"\")=\"موقوفة\",\"التذكير موقوف لهذا العميل \",\"\")&IF(COUNTIFS('{DISP}'!$B$4:$B${DISP_LAST},$A{r},'{DISP}'!$I$4:$I${DISP_LAST},\"مفتوح\")+COUNTIFS('{DISP}'!$B$4:$B${DISP_LAST},$A{r},'{DISP}'!$I$4:$I${DISP_LAST},\"غير صحيح قيد الاسترداد\")>0,\"نزاع مفتوح على الفاتورة \",\"\")&IF(COUNTIFS('{PROM}'!$B$4:$B${PROM_LAST},$B{r},'{PROM}'!$H$4:$H${PROM_LAST},\"قيد الانتظار\",'{PROM}'!$D$4:$D${PROM_LAST},\">=\"&'{DASH}'!$B$4,'{PROM}'!$D$4:$D${PROM_LAST},\"<=\"&'{DASH}'!$B$4+7)>0,\"وعد قادم خلال 7 ايام \",\"\")&IF(AND($G{r}<30,COUNTIFS('{CONT}'!$B$4:$B${CONT_LAST},$B{r},'{CONT}'!$D$4:$D${CONT_LAST},$A{r},'{CONT}'!$E$4:$E${CONT_LAST},\">=\"&'{DASH}'!$B$4-6,'{CONT}'!$E$4:$E${CONT_LAST},\"<=\"&'{DASH}'!$B$4)+COUNTIFS('{CONT}'!$B$4:$B${CONT_LAST},$B{r},'{CONT}'!$D$4:$D${CONT_LAST},\"\",'{CONT}'!$E$4:$E${CONT_LAST},\">=\"&'{DASH}'!$B$4-6,'{CONT}'!$E$4:$E${CONT_LAST},\"<=\"&'{DASH}'!$B$4)>0),\"تواصل حديث\",\"\")))", BLUE)
+        put(ws, r, 10, f"=IF($H{r}=\"\",\"\",IF($H{r}=\"لا اجراء بعد\",\"لا اجراء بعد\",IF($K{r}=\"\",\"نشط\",\"موقوف مؤقتا\")))", BLUE, align=CENTER)
+    ws.print_area = "A1:K45"
+
+    # ---------------------------------------------------------- disputes
+    ws = wb.create_sheet(DISP)
+    setup_sheet(ws, DISP, [12, 14, 12, 28, 16, 18, 16, 14, 24, 30, 13, 18, 34])
+    title_block(ws, "نزاعات وخصومات العميل", "SAMPLE • متابعة فقط ولا يغير الرصيد حتى اعتماد تسوية او اشعار في النظام المحاسبي", 13)
+    header_row(ws, 3, ["كود النزاع", "الفاتورة", "كود العميل", "اسم العميل", "المبلغ", "كود السبب",
+                       "المالك", "تاريخ الفتح", "الحالة", "مرجع الدليل", "العمر باليوم",
+                       "موعد القرار وحالته", "ملاحظة"])
+    # deadline date kept in hidden-ish col N for formulas
+    ws.column_dimensions["N"].width = 14
+    put(ws, 3, 14, "موعد القرار", HEAD_FILL, font=WHITE_BOLD, align=CENTER)
+    for r in range(4, DISP_LAST + 1):
+        seed = DISPUTES[r - 4] if r - 4 < len(DISPUTES) else None
+        put(ws, r, 1, seed[0] if seed else None, YELLOW, align=CENTER)
+        put(ws, r, 2, seed[1] if seed else None, YELLOW, align=CENTER)
+        put(ws, r, 3, seed[2] if seed else None, YELLOW, align=CENTER)
+        put(ws, r, 4, f"=IF($A{r}=\"\",\"\",IFERROR(INDEX('{CUST}'!$B$4:$B${CUST_LAST},MATCH($C{r},'{CUST}'!$A$4:$A${CUST_LAST},0)),\"غير معروف\"))", BLUE)
+        put(ws, r, 5, seed[3] if seed else None, YELLOW, MONEY)
+        put(ws, r, 6, seed[4] if seed else None, YELLOW, align=CENTER)
+        put(ws, r, 7, seed[5] if seed else None, YELLOW, align=CENTER)
+        put(ws, r, 8, seed[6] if seed else None, YELLOW, DATEFMT, align=CENTER)
+        put(ws, r, 9, seed[8] if seed else None, YELLOW, align=CENTER)
+        put(ws, r, 10, seed[9] if seed else None, YELLOW)
+        put(ws, r, 11, f"=IF($A{r}=\"\",\"\",MAX(0,'{DASH}'!$B$4-$H{r}))", BLUE, MONEY, align=CENTER)
+        put(ws, r, 14, seed[7] if seed else None, YELLOW, DATEFMT, align=CENTER)
+        put(ws, r, 12, f"=IF($A{r}=\"\",\"\",TEXT($N{r},\"yyyy-mm-dd\")&\" — \"&IF(AND($I{r}<>\"مفتوح\",$I{r}<>\"غير صحيح قيد الاسترداد\"),\"منتهي\",IF($N{r}<'{DASH}'!$B$4,\"فات موعد القرار\",IF($N{r}-'{DASH}'!$B$4<=7,\"القرار قريب\",\"في الموعد\"))))", BLUE, align=CENTER)
+        put(ws, r, 13, seed[10] if seed else None, YELLOW)
+    add_validation(ws, "فرق سعر,نقص كمية,تلف,خصم ترويجي,خصم سداد مبكر,رسوم نقل,مستند ناقص,اخرى موثقة", f"F4:F{DISP_LAST}")
+    add_validation(ws, "مفتوح,صحيح لصالح العميل,غير صحيح قيد الاسترداد,تم الاسترداد,مشطوب,مغلق", f"I4:I{DISP_LAST}")
+    sr = DISP_LAST + 2
+    put(ws, sr, 1, "مؤشرات النزاعات", ACCENT_FILL, font=WHITE_BOLD)
+    stats = [
+        ("مفتوح عدد", f"=COUNTIF(I4:I{DISP_LAST},\"مفتوح\")+COUNTIF(I4:I{DISP_LAST},\"غير صحيح قيد الاسترداد\")", MONEY),
+        ("مفتوح مبلغ", f"=SUMIF(I4:I{DISP_LAST},\"مفتوح\",E4:E{DISP_LAST})+SUMIF(I4:I{DISP_LAST},\"غير صحيح قيد الاسترداد\",E4:E{DISP_LAST})", MONEY),
+        ("تم الاسترداد", f"=SUMIF(I4:I{DISP_LAST},\"تم الاسترداد\",E4:E{DISP_LAST})", MONEY),
+        ("مشطوب", f"=SUMIF(I4:I{DISP_LAST},\"مشطوب\",E4:E{DISP_LAST})", MONEY),
+        ("نسبة الاسترداد", f"=IF((SUMIF(I4:I{DISP_LAST},\"تم الاسترداد\",E4:E{DISP_LAST})+SUMIF(I4:I{DISP_LAST},\"مشطوب\",E4:E{DISP_LAST})+SUMIF(I4:I{DISP_LAST},\"غير صحيح قيد الاسترداد\",E4:E{DISP_LAST}))=0,0,SUMIF(I4:I{DISP_LAST},\"تم الاسترداد\",E4:E{DISP_LAST})/(SUMIF(I4:I{DISP_LAST},\"تم الاسترداد\",E4:E{DISP_LAST})+SUMIF(I4:I{DISP_LAST},\"مشطوب\",E4:E{DISP_LAST})+SUMIF(I4:I{DISP_LAST},\"غير صحيح قيد الاسترداد\",E4:E{DISP_LAST})))", PCT),
+    ]
+    for i, (label, formula, fmt) in enumerate(stats):
+        put(ws, sr + 1 + i, 1, label, LIGHT_FILL, font=BOLD)
+        put(ws, sr + 1 + i, 2, formula, BLUE, fmt, BOLD, CENTER)
+    ws.print_area = f"A1:N{sr + len(stats)}"
+
+    # ---------------------------------------------------------- contacts
+    ws = wb.create_sheet(CONT)
+    setup_sheet(ws, CONT, [13, 12, 28, 14, 14, 16, 42, 16, 16])
+    title_block(ws, "سجل التواصل", "SAMPLE • نتيجة كل تواصل وموعد المتابعة التالية", 9)
+    header_row(ws, 3, ["كود التواصل", "كود العميل", "اسم العميل", "الفاتورة", "التاريخ",
+                       "الوسيلة", "النتيجة", "المتابعة التالية", "المسؤول"])
+    for r in range(4, CONT_LAST + 1):
+        seed = CONTACTS[r - 4] if r - 4 < len(CONTACTS) else None
+        put(ws, r, 1, seed[0] if seed else None, YELLOW, align=CENTER)
+        put(ws, r, 2, seed[1] if seed else None, YELLOW, align=CENTER)
+        put(ws, r, 3, f"=IF($A{r}=\"\",\"\",IFERROR(INDEX('{CUST}'!$B$4:$B${CUST_LAST},MATCH($B{r},'{CUST}'!$A$4:$A${CUST_LAST},0)),\"غير معروف\"))", BLUE)
+        put(ws, r, 4, seed[2] if seed else None, YELLOW, align=CENTER)
+        put(ws, r, 5, seed[3] if seed else None, YELLOW, DATEFMT, align=CENTER)
+        put(ws, r, 6, seed[4] if seed else None, YELLOW, align=CENTER)
+        put(ws, r, 7, seed[5] if seed else None, YELLOW)
+        put(ws, r, 8, seed[6] if seed else None, YELLOW, DATEFMT, align=CENTER)
+        put(ws, r, 9, seed[7] if seed else None, YELLOW, align=CENTER)
+    add_validation(ws, "مكالمة,بريد الكتروني,زيارة,اجتماع,رسالة", f"F4:F{CONT_LAST}")
+    ws.print_area = f"A1:I{CONT_LAST}"
+
+    # ---------------------------------------------------------- credit check + risk
+    ws = wb.create_sheet(CREDIT)
+    setup_sheet(ws, CREDIT, [30, 20, 20, 54], landscape=False, tab=ROSE)
+    title_block(ws, "فحص الائتمان والمخاطر", "SAMPLE • اقتراح فقط ولا يغير حالة العميل ولا حده تلقائيا", 4)
+    put(ws, 4, 1, "كود العميل", LIGHT_FILL, font=BOLD)
+    put(ws, 4, 2, "C002", YELLOW, font=BOLD, align=CENTER)
+    put(ws, 4, 3, f"=IFERROR(INDEX('{CUST}'!B4:B{CUST_LAST},MATCH(B4,'{CUST}'!A4:A{CUST_LAST},0)),\"غير معروف\")", BLUE, font=BOLD)
+    put(ws, 5, 1, "قيمة البيع المقترح", LIGHT_FILL, font=BOLD)
+    put(ws, 5, 2, 20000, YELLOW, MONEY, BOLD, CENTER)
+    checks_cc = [
+        ("رصيد AR", f"=IFERROR(INDEX('{CUST}'!F4:F{CUST_LAST},MATCH($B$4,'{CUST}'!A4:A{CUST_LAST},0)),0)", MONEY),
+        ("تعرض قادم", f"=IFERROR(INDEX('{CUST}'!R4:R{CUST_LAST},MATCH($B$4,'{CUST}'!A4:A{CUST_LAST},0)),0)", MONEY),
+        ("التعرض الحالي", "=B6+B7", MONEY),
+        ("التعرض بعد البيع", "=B8+$B$5", MONEY),
+        ("حد الائتمان", f"=IFERROR(INDEX('{CUST}'!E4:E{CUST_LAST},MATCH($B$4,'{CUST}'!A4:A{CUST_LAST},0)),0)", MONEY),
+        ("المتاح بعد البيع", "=B10-B9", MONEY),
+        ("الاستخدام بعد البيع", "=IF(B10=0,0,B9/B10)", PCT),
+        ("درجة المخاطر", f"=IFERROR(INDEX('{CUST}'!W4:W{CUST_LAST},MATCH($B$4,'{CUST}'!A4:A{CUST_LAST},0)),\"\")&\" \"&IFERROR(INDEX('{CUST}'!V4:V{CUST_LAST},MATCH($B$4,'{CUST}'!A4:A{CUST_LAST},0)),\"\")", None),
+    ]
+    for i, (label, formula, fmt) in enumerate(checks_cc):
+        put(ws, 6 + i, 1, label, LIGHT_FILL if i % 2 == 0 else None, font=BOLD)
+        put(ws, 6 + i, 2, formula, BLUE, fmt, BOLD, CENTER)
+    put(ws, 14, 1, "القرار المقترح", ACCENT_FILL, font=WHITE_BOLD)
+    put(ws, 14, 2, f"=IF(IFERROR(INDEX('{CUST}'!K4:K{CUST_LAST},MATCH($B$4,'{CUST}'!A4:A{CUST_LAST},0)),\"\")=\"محجوب\",\"ايقاف مقترح\",IF(AND(B10>0,B9>B10),\"ايقاف مقترح\",IF(OR(B10=0,B12>0.9,COUNTIFS('{PROM}'!B4:B{PROM_LAST},$B$4,'{PROM}'!H4:H{PROM_LAST},\"منكسر*\")>0,COUNTIFS('{DISP}'!C4:C{DISP_LAST},$B$4,'{DISP}'!I4:I{DISP_LAST},\"مفتوح\")+COUNTIFS('{DISP}'!C4:C{DISP_LAST},$B$4,'{DISP}'!I4:I{DISP_LAST},\"غير صحيح قيد الاسترداد\")>0,SUMIFS('{INV}'!H4:H{INV_LAST},'{INV}'!B4:B{INV_LAST},$B$4,'{INV}'!I4:I{INV_LAST},\">\"&'{DASH}'!B6)>0),\"مراجعة\",\"سماح ضمن الحد\")))", BLUE, font=BOLD, align=CENTER)
+    put(ws, 14, 4, "غير الكود والقيمة في B4 وB5. الاسباب التفصيلية في تطبيق الويب وجدول المخاطر اسفل.", font=SMALL)
+    header_row(ws, 16, ["العميل", "التعرض", "المتاح", "المخاطر وسلوك السداد"])
+    ws.auto_filter.ref = None
+    for r in range(17, 17 + 20):
+        cr = r - 13  # customer sheet row
+        put(ws, r, 1, f"=IF('{CUST}'!A{cr}=\"\",\"\",'{CUST}'!B{cr}&\" (\"&'{CUST}'!A{cr}&\")\")", BLUE)
+        put(ws, r, 2, f"=IF('{CUST}'!A{cr}=\"\",\"\",'{CUST}'!T{cr})", BLUE, MONEY)
+        put(ws, r, 3, f"=IF('{CUST}'!A{cr}=\"\",\"\",'{CUST}'!U{cr})", BLUE, MONEY)
+        put(ws, r, 4, f"=IF('{CUST}'!A{cr}=\"\",\"\",\"درجة \"&'{CUST}'!W{cr}&\" \"&'{CUST}'!V{cr}&\" — متوسط سداد بعد الاستحقاق \"&TEXT(IF(SUMIF('{ALLOC}'!$C$4:$C${ALLOC_LAST},'{CUST}'!A{cr},'{ALLOC}'!$E$4:$E${ALLOC_LAST})=0,0,SUMIF('{ALLOC}'!$C$4:$C${ALLOC_LAST},'{CUST}'!A{cr},'{ALLOC}'!$K$4:$K${ALLOC_LAST})/SUMIF('{ALLOC}'!$C$4:$C${ALLOC_LAST},'{CUST}'!A{cr},'{ALLOC}'!$E$4:$E${ALLOC_LAST})),\"0.0\")&\" يوم — في الموعد \"&TEXT(IF(SUMIF('{ALLOC}'!$C$4:$C${ALLOC_LAST},'{CUST}'!A{cr},'{ALLOC}'!$E$4:$E${ALLOC_LAST})=0,0,SUMIF('{ALLOC}'!$C$4:$C${ALLOC_LAST},'{CUST}'!A{cr},'{ALLOC}'!$J$4:$J${ALLOC_LAST})/SUMIF('{ALLOC}'!$C$4:$C${ALLOC_LAST},'{CUST}'!A{cr},'{ALLOC}'!$E$4:$E${ALLOC_LAST})),\"0.0%\"))", BLUE)
+    ws.print_area = "A1:D36"
+
+    # ---------------------------------------------------------- forecast
+    ws = wb.create_sheet(FORECAST)
+    setup_sheet(ws, FORECAST, [16, 16, 16, 18, 20, 20, 18, 52], landscape=False, tab=ROSE)
+    title_block(ws, "توقع التحصيل 4 اسابيع", "SAMPLE • وعود قادمة زائد مستحق غير موعود من غير ازدواج", 8)
+    header_row(ws, 3, ["الاسبوع", "من", "الى", "وعود قادمة", "مستحق يستحق", "المتوقع",
+                       "تسوية منع الازدواج", "ملاحظة"])
+    ws.auto_filter.ref = None
+    adjustments = [15000, 10000, 0, 0]
+    for w in range(4):
+        r = 4 + w
+        put(ws, r, 1, f"الاسبوع {w + 1}", LIGHT_FILL, font=BOLD, align=CENTER)
+        put(ws, r, 2, f"='{DASH}'!$B$4+{w * 7}", BLUE, DATEFMT, align=CENTER)
+        put(ws, r, 3, f"='{DASH}'!$B$4+{w * 7 + 6}", BLUE, DATEFMT, align=CENTER)
+        put(ws, r, 4, f"=SUMIFS('{PROM}'!$E$4:$E${PROM_LAST},'{PROM}'!$H$4:$H${PROM_LAST},\"قيد الانتظار\",'{PROM}'!$D$4:$D${PROM_LAST},\">=\"&$B{r},'{PROM}'!$D$4:$D${PROM_LAST},\"<=\"&$C{r})", BLUE, MONEY)
+        put(ws, r, 5, f"=SUMIFS('{INV}'!$H$4:$H${INV_LAST},'{INV}'!$E$4:$E${INV_LAST},\">=\"&$B{r},'{INV}'!$E$4:$E${INV_LAST},\"<=\"&$C{r})", BLUE, MONEY)
+        put(ws, r, 7, adjustments[w], YELLOW, MONEY)
+        put(ws, r, 6, f"=$D{r}+$E{r}-$G{r}", BLUE, MONEY, BOLD)
+        put(ws, r, 8, "التسوية هي الجزء الموعود من فواتير تستحق في نفس الاسبوع حتى لا يحسب مرتين. تطبيق الويب يحسبها تلقائيا لكل عميل.", font=SMALL)
+    put(ws, 8, 1, "الاجمالي المتوقع", ACCENT_FILL, font=WHITE_BOLD)
+    for col in (4, 5, 6, 7):
+        letter = get_column_letter(col)
+        put(ws, 8, col, f"=SUM({letter}4:{letter}7)", BLUE, MONEY, BOLD, CENTER)
+    put(ws, 10, 1, "متأخر بلا وعد كاف", LIGHT_FILL, font=BOLD)
+    put(ws, 10, 6, f"='{DASH}'!B11-MIN('{DASH}'!B11,SUMIFS('{PROM}'!$E$4:$E${PROM_LAST},'{PROM}'!$H$4:$H${PROM_LAST},\"قيد الانتظار\"))", BLUE, MONEY, BOLD, CENTER)
+    put(ws, 10, 8, "يحتاج متابعة وقرارا، فلا يدخل في المتوقع الا بقدر الوعود القادمة.", font=SMALL)
+    ws.print_area = "A1:H10"
+
+    # ---------------------------------------------------------- guide (last)
     ws = wb.create_sheet(GUIDE)
     setup_sheet(ws, GUIDE, [34, 86], landscape=False, tab=ROSE)
     title_block(ws, "دليل الاستخدام والفحوص", "SAMPLE — بيانات تجريبية خيالية للعرض والتعلم فقط", 2)
@@ -505,7 +739,7 @@ def build():
         ("وعود ومهام", f"«{PROM}» لتسجيل وعد العميل وحالته، و«{TASK}» لمكالمات وزيارات المتابعة. حدث الحالة ولا تحذف السطر، حتى تبقى نسبة الوفاء صادقة."),
         ("الحجز الائتماني", "حالة «محجوب» في شيت العملاء تعني إيقاف الشحن/البيع الآجل حتى قرار مسؤول. «مراقبة» تعني متابعة أقرب دون حجز."),
         ("DSO", "متوسط أيام التحصيل = AR ÷ إجمالي الفواتير × أيام فترة المبيعات (B5 في اللوحة). عدل أيام الفترة لتناسب نافذة مبيعاتك الفعلية."),
-        ("الفحوص الصفرية", "أسفل اللوحة أربعة فحوص يجب أن تبقى صفرًا: الفواتير−التحصيلات−الأرصدة، شرائح العمر−AR، AR العملاء−AR الفواتير، وتخصيصات بعميل غير مطابق."),
+        ("الفحوص الصفرية", "أسفل اللوحة تسعة فحوص يجب أن تبقى صفرًا، منها شرائح العمر−AR، والتعرض−AR−التعرض القادم، واسابيع التوقع−اجمالي التوقع."),
         ("رصيد سالب؟", "يعني تخصيصًا أكبر من مبلغ الفاتورة — راجع سطور التخصيص لتلك الفاتورة؛ الخلية تتلون بالأحمر."),
         ("الطباعة", "كل شيت مضبوط A4 مع عناوين مكررة وملاءمة للعرض. راجع معاينة الطباعة قبل الإرسال."),
         ("كشف حساب عميل", f"شيت «{STMT}»: اختر كود العميل والفترة فيظهر الافتتاحي وحركات الفترة والرصيد المتحرك والختامي بمعادلات، مع فحص صفري في اللوحة."),
@@ -514,6 +748,12 @@ def build():
         ("الوعد التلقائي", "الوعد قيد الانتظار الفائت يصبح وفاء تلقائيا اذا غطته تحصيلات العميل من تاريخ الوعد حتى تاريخ التقييم، والا منكسرا تلقائيا. في الويب يولد زر مهام متابعة للمنكسر."),
         ("قفل الشهر", f"شيت «{LOCK}» يوثق الشهور المقفلة وسجل التدقيق. القفل الفعلي المانع للتعديل في تطبيق الويب، وفتحه يحتاج سببا موثقا."),
         ("الاستيراد والنسخ", "في الويب: استيراد Excel وCSV موحد بمعاينة واخطاء مرقمة، وتصدير Excel منسق محلي، ونسخة JSON متحقق منها، ومسح بتاكيد مزدوج."),
+        ("الرئيسية", "اول شيت ويربط كل الشيتات، وكل شيت فيه رابط رجوع للرئيسية. الدليل اخر شيت."),
+        ("سلم التذكير", f"شيت «{CAD}» يحسب مرحلة كل فاتورة مفتوحة من الاستحقاق ويوقف الصف مؤقتا عند نزاع مفتوح او وعد قادم خلال 7 ايام او تواصل حديث او ايقاف تذكير العميل. لا ارسال تلقائي."),
+        ("النزاعات والخصومات", f"شيت «{DISP}» بكود سبب ومالك وموعد قرار ودليل وحالة ومؤشرات استرداد وشطب. لا يغير رصيد العميل حتى اعتماد تسوية او اشعار."),
+        ("سجل التواصل", f"شيت «{CONT}» يوثق النتيجة والمتابعة التالية، والتواصل الحديث يوقف التذكير مؤقتا."),
+        ("فحص الائتمان والمخاطر", f"شيت «{CREDIT}»: غير كود العميل وقيمة البيع المقترح فيظهر التعرض بعد البيع والمتاح والقرار المقترح. التعرض القادم والمجموعة والتذكير في شيت العملاء، والدرجة اقتراح فقط."),
+        ("توقع التحصيل", f"شيت «{FORECAST}» لاربعة اسابيع: وعود قادمة زائد مستحق غير موعود، وتسوية منع الازدواج صفراء تراجع عند تغيير البيانات. الويب يحسب التسوية تلقائيا."),
         ("حدود النموذج", "نموذج متابعة تحصيل وائتمان للعرض والتعلم، وليس نظامًا محاسبيًا متكاملًا ولا بديلًا عن مراجعة محاسب مختص لبيانات حقيقية."),
     ]
     r = 4
@@ -525,7 +765,16 @@ def build():
         r += 1
     ws.print_area = f"A1:B{r-1}"
 
-    wb.active = wb[DASH]
+    # back-to-home link on every sheet except Home itself
+    for sheet in wb.worksheets:
+        if sheet.title == HOME:
+            continue
+        col = sheet.max_column + 2
+        c = sheet.cell(row=1, column=col, value="الرئيسية")
+        c.hyperlink = f"#'{HOME}'!A1"
+        c.font = Font(name="Calibri", bold=True, color="1D5FAE", underline="single")
+        sheet.column_dimensions[get_column_letter(col)].width = 14
+    wb.active = wb[HOME]
     wb.save(OUT)
     return OUT
 

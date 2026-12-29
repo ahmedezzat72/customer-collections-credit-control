@@ -2,7 +2,7 @@
 
 ![Preview](preview.svg)
 
-> **Description:** Arabic RTL customer collections & credit-control suite (web + Excel), v2 real-use: empty start with optional labelled SAMPLE, AR aging as-of any date, oldest-first receipt allocation, customer statements, promise auto-status with follow-up tasks, credit limits/holds with hold suggestions, DSO by customer and collector performance, Excel/CSV unified import with preview, local formatted Excel export, validated JSON backup, month lock with audit log, and live zero-difference checks — fictional SAMPLE data only.
+> **Description:** Arabic RTL customer collections & credit-control suite (web + Excel), v3: reminder ladder with suppression reasons, customer disputes/deductions with reason codes and decision deadlines, contact log, pre-sale credit check with exposure and risk grades, 4-week collection forecast without double counting, AR aging, oldest-first allocation, statements, DSO, unified import, local Excel export, validated JSON backup, month lock and zero-difference checks — fictional SAMPLE data only, nothing is sent.
 >
 > **Topics:** `accounts-receivable` `collections` `credit-control` `ar-aging` `dso` `arabic` `rtl` `excel` `openpyxl` `accounting` `cash-collection` `credit-limit`
 >
@@ -31,16 +31,45 @@
   استيراد وتصدير CSV، طباعة A4، حفظ تلقائي في المتصفح (localStorage)
   مع استعادة SAMPLE أو مسح كامل.
 
+## تحديث v3 — 2026-12-29
+
+- **سلم تذكير وتصعيد** محسوب من الاستحقاق: قبل الاستحقاق، يوم الاستحقاق،
+  تذكير اول، متابعة، مكالمة وكشف حساب، اشعار رسمي، تصعيد ومراجعة حجز.
+  الصف يوقف مؤقتا مع سبب ظاهر عند نزاع مفتوح او وعد قادم خلال 7 ايام
+  او تواصل حديث او ايقاف تذكير العميل، وزر يولد مهام للصفوف النشطة.
+  التطبيق لا يرسل بريدا ولا رسائل.
+- **نزاعات وخصومات عميل** بكود سبب ومالك وتاريخ فتح وموعد قرار ومرجع
+  دليل وحالة، مع مفتوح ومتوسط عمر وفات موعد القرار ونسبة استرداد وشطب
+  وتجميع بالسبب. السجل للمتابعة فقط ولا يغير رصيد العميل حتى اعتماد
+  تسوية او اشعار في النظام المحاسبي.
+- **سجل تواصل** بالنتيجة والمتابعة التالية والمسؤول، والتواصل الحديث
+  يوقف التذكير مؤقتا حتى لا تلاحق عميلا كلمته من ايام.
+- **فحص ائتمان قبل البيع:** رصيد AR زائد تعرض قادم لم يفوتر زائد قيمة
+  البيع المقترح مقابل الحد، مع التأخير والوعود المنكسرة والنزاعات،
+  والنتيجة سماح او مراجعة او ايقاف مقترح مع الاسباب. اقتراح فقط.
+- **درجات مخاطر وسلوك سداد** لكل عميل من صفر الى 100 وA الى E، مع
+  متوسط ايام السداد بعد الاستحقاق ونسبة السداد في الموعد.
+- **توقع تحصيل 4 اسابيع** من الوعود القادمة والمستحق غير الموعود من
+  غير ازدواج، والمتأخر بلا وعد كاف منفصل لانه يحتاج قرارا.
+- **حقول عميل جديدة:** المجموعة والتعرض القادم وحالة التذكير، وبيانات
+  v1 وv2 ونسخها الاحتياطية تترقى مع بقاء كل سجلاتها.
+- **استيراد وتصدير موسع:** `dispute` و`contact` في الاستيراد الموحد،
+  تصدير Excel محلي من 15 شيتا، وCSV موحد يشمل السجلات الجديدة.
+- **وضع ليلي** يحفظ في المتصفح، ارقام جدولية، تركيز واضح، ازرار 44px،
+  وتجاوب من 320px حتى الشاشات الكبيرة.
+- **Excel من 16 شيتا:** الرئيسية اول شيت بروابط لكل الشيتات ورابط رجوع
+  في كل شيت، والدليل اخر شيت.
+
 ## تحديث v2 للاستخدام الحقيقي — 2026-12-27
 
 - **بداية فارغة** للمستخدم الجديد، وSAMPLE اختيارية موسومة للتجربة،
   وبيانات المتصفح القديمة تبقى وتترقى تلقائيا بلا مسح.
 - **إعادة تهيئة / مسح كل البيانات** بتاكيد مزدوج وكتابة «مسح».
 - **استيراد موحد Excel ‏(.xlsx/.xls) وCSV** بعمود `record_type`
-  (customer/invoice/allocation/promise/task) وعناوين عربية او انجليزية،
+  (customer/invoice/allocation/promise/task/dispute/contact) وعناوين عربية او انجليزية،
   مع معاينة واخطاء مرقمة بالصف وتخطي الصفوف الخاطئة، ولا يطبق شيء قبل التاكيد.
   ملف الفواتير القديم بلا `record_type` يعمل، وعمود `paid` ينشئ تخصيصا.
-- **تصدير Excel منسق محلي** (SpreadsheetML بلا اي مكتبة خارجية) من 10 شيتات
+- **تصدير Excel منسق محلي** (SpreadsheetML بلا اي مكتبة خارجية) من 15 شيتا في v3
   منها كشوف العملاء واداء المحصلين والقفل والتدقيق، وCSV موحد قابل لاعادة الاستيراد.
 - **نسخة JSON احتياطية** تستعاد بعد تحقق كامل يرفض الملفات الغريبة
   والمكررة واليتيمة (عميل او فاتورة غير معروفة، تخصيص زائد).
@@ -77,6 +106,11 @@
 | وعود قادمة / نسبة الوفاء | 69,000 ج.م (4 وعود) / 75.0% |
 | مهام مفتوحة / عملاء محجوبون | 7 / 1 |
 | متوسط استخدام الحد | 77.0% (الأعلى: مجموعة الصحراء اللوجستية 92.9% — محجوب) |
+| سلم التذكير | 7 صفوف نشطة و7 موقوفة مؤقتا بسبب ظاهر |
+| نزاعات مفتوحة | 2 بمبلغ 10,200 ج.م، وواحد فات موعد قراره |
+| توقع تحصيل 4 اسابيع | 212,500 ج.م (117,000 + 95,500) |
+| متأخر بلا وعد كاف | 209,700 ج.م |
+| فحص ائتمان مثال | مجموعة الأهرام + بيع 20,000 = تعرض 150,000 فوق حد 130,000، ايقاف مقترح |
 
 DSO = رصيد العملاء ÷ إجمالي الفواتير × أيام فترة المبيعات.
 في الويب تُحسب الفترة من أول فاتورة حتى تاريخ التقييم؛ في Excel هي خلية إدخال (B5 في اللوحة).
@@ -86,22 +120,30 @@ DSO = رصيد العملاء ÷ إجمالي الفواتير × أيام فت�
 **الويب:** افتح `index.html` في أي متصفح — ملف واحد، بلا أي مكتبات خارجية.
 غير تاريخ التقييم فتتحدث الأعمار والحالات والمؤشرات فورًا.
 
-**Excel:** افتح `customer-collections-credit-control.xlsx` — 10 شيتات عربية RTL:
+**Excel:** افتح `customer-collections-credit-control.xlsx` — 16 شيتا عربيا RTL،
+الرئيسية اول شيت والدليل اخر شيت، وكل شيت فيه رابط رجوع للرئيسية:
 
-1. **لوحة المؤشرات** — تاريخ التقييم، KPIs، شرائح العمر، الفحوص الصفرية.
-2. **العملاء** — الحدود والحالة إدخالًا، والرصيد/المتاح/الاستخدام/المتأخر معادلات.
-3. **الفواتير والأعمار** — المحصل بـ `SUMIFS` من التخصيصات، والشريحة والحالة تلقائيًا.
-4. **التحصيلات والتخصيص** — سطر لكل تخصيص، مع فحص مطابقة عميل الفاتورة.
-5. **وعود السداد** — الحالة تحدث نسبة الوفاء في اللوحة.
-6. **مهام المتابعة** — مكالمات وزيارات بأولوية وحالة.
-7. **كشف حساب عميل** — عميل وفترة من اختيارك، افتتاحي ومدين ودائن وختامي بمعادلات.
-8. **اداء المحصلين وDSO** — مجاميع كل مسؤول ونسبة تحصيله وDSO ووعوده ومهامه.
-9. **قفل الشهر والتدقيق** — توثيق الشهور المقفلة واسباب الفتح (القفل المانع في الويب).
-10. **دليل الاستخدام والفحوص** — شرح خطوة بخطوة.
+1. **الرئيسية** — مؤشرات سريعة وروابط لكل الشيتات.
+2. **لوحة المؤشرات** — تاريخ التقييم، KPIs، شرائح العمر، 9 فحوص صفرية.
+3. **العملاء** — الحدود والمجموعة والتعرض القادم والتذكير إدخالا، والتعرض والمتاح والمخاطر معادلات.
+4. **الفواتير والأعمار** — المحصل بـ `SUMIFS` من التخصيصات، والشريحة والحالة تلقائيا.
+5. **التحصيلات والتخصيص** — سطر لكل تخصيص، وايام بعد الاستحقاق وسداد في الموعد.
+6. **وعود السداد** — الحالة التلقائية تحدث نسبة الوفاء في اللوحة.
+7. **مهام المتابعة** — مكالمات وزيارات بأولوية وحالة.
+8. **كشف حساب عميل** — عميل وفترة من اختيارك، افتتاحي ومدين ودائن وختامي بمعادلات.
+9. **اداء المحصلين وDSO** — مجاميع كل مسؤول ونسبة تحصيله وDSO ووعوده ومهامه.
+10. **قفل الشهر والتدقيق** — توثيق الشهور المقفلة واسباب الفتح (القفل المانع في الويب).
+11. **سلم التذكير** — مرحلة كل فاتورة والاجراء وسبب الايقاف المؤقت.
+12. **النزاعات والخصومات** — سبب ومالك وموعد قرار ودليل ومؤشرات استرداد وشطب.
+13. **سجل التواصل** — النتيجة والمتابعة التالية والمسؤول.
+14. **فحص الائتمان والمخاطر** — كود عميل وقيمة بيع مقترح وقرار مقترح وسلوك سداد.
+15. **توقع التحصيل** — 4 اسابيع مع تسوية منع الازدواج.
+16. **دليل الاستخدام والفحوص** — شرح خطوة بخطوة، اخر شيت.
 
 وفي شيت العملاء اعمدة اجمالي الفواتير والمحصل وDSO بالعميل (بفترة اللوحة)
-واقتراح الحجز، وفي الوعود الحالة التلقائية ومسؤول التحصيل، واللوحة فيها
-حد التاخير لاقتراح الحجز و6 فحوص صفرية منها كشف العميل ومجموع AR المحصلين.
+واقتراح الحجز والمجموعة والتعرض القادم والتذكير ونقاط ودرجة المخاطر،
+وفي الوعود الحالة التلقائية ومسؤول التحصيل، واللوحة فيها حد التاخير
+لاقتراح الحجز و9 فحوص صفرية منها التعرض والتوقع والنزاعات.
 
 الأصفر إدخال، والأزرق معادلات (`SUMIFS` / `COUNTIFS` / `INDEX`+`MATCH`)،
 وصفوف احتياطية مجهزة بمعادلات محروسة، وطباعة A4 مضبوطة لكل شيت.
@@ -127,18 +169,25 @@ python3 tests/run_tests.py
 
 تتحقق من تطابق أرقام الويب وExcel وCSV والمعاينة، والمعادلات والفحوص الصفرية،
 واتجاه RTL وإعدادات الطباعة، ومتطلبات التجاوب، وصحة كود JavaScript،
-ومنطق v2 في Node (استيراد عربي وانجليزي واخطاء مرقمة، نسخة JSON ورفض الغريب
-والمكرر واليتيم، تخصيص الاقدم اولا، كشف الحساب، قفل الشهر، حالة الوعد التلقائية)،
-واعادة حساب LibreOffice للوحة والفحوص الصفرية الستة والكشف واداء المحصلين.
+ومنطق v3 في Node (سلم التذكير واسباب الايقاف، النزاعات، التوقع بلا ازدواج،
+فحص الائتمان والمخاطر، ترحيل نسخة v2، استيراد dispute وcontact باخطاء مرقمة،
+نسخة JSON ورفض الغريب والمكرر واليتيم، تخصيص الاقدم اولا، كشف الحساب، قفل الشهر)،
+واعادة حساب LibreOffice للرئيسية واللوحة والفحوص الصفرية التسعة والتوقع
+وفحص الائتمان وسلم التذكير والكشف واداء المحصلين.
 
 ## English summary
 
-An Arabic RTL, single-file web app plus a 10-sheet Excel workbook for
-**customer** accounts-receivable collections and credit control. v2 real-use
-(2026-12-27): empty start for new users with optional labelled SAMPLE and
-migration of existing browser data, double-confirm wipe (type «مسح»),
+An Arabic RTL, single-file web app plus a 16-sheet Excel workbook
+(Home first, guide last) for **customer** accounts-receivable collections
+and credit control. v3 (2026-12-29): reminder ladder with suppression
+reasons (nothing is sent), disputes/deductions with reason codes, owners,
+decision deadlines and evidence, contact log, pre-sale credit check using
+AR plus pending exposure, risk grades and payment behaviour, and a
+4-week collection forecast without double counting. v2 real-use kept:
+empty start with optional labelled SAMPLE and migration of existing
+browser data and v1/v2 backups, double-confirm wipe (type «مسح»),
 unified Excel (.xlsx/.xls)/CSV import for customers/invoices/allocations/
-promises/tasks with AR/EN headers, preview and numbered row errors,
+promises/tasks/disputes/contacts with AR/EN headers, preview and numbered row errors,
 local formatted multi-sheet Excel export (SpreadsheetML, no CDN), validated
 JSON backup/restore, oldest-due-first receipt allocation with preview,
 customer statements with period filter and print, promise kept/broken
