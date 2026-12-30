@@ -2,7 +2,7 @@
 
 ![Preview](preview.svg)
 
-> **Description:** Arabic RTL customer collections and credit-limit suite (web + Excel), v3: reminder stages with clear pause reasons, customer disputes and deductions with reasons, owners and decision dates, contact log, pre-sale credit check with total exposure and risk grades, 4-week expected-collections forecast without double counting, customer balances by overdue period, oldest-due-first receipt allocation, customer statements, average collection days, unified import, local Excel export whose first sheet re-imports cleanly, validated JSON backup, month closing and balance checks. Dates are shown and exported as DD/MM/YYYY. Fictional SAMPLE data only, nothing is sent.
+> **Description:** Arabic RTL customer collections and credit-limit suite (web + Excel), v4: collection effectiveness CEI and weighted days delinquent ADD for a chosen period, transparent priority worklist, top-5/group concentration, monthly invoiced-vs-collected trend, copy-ready reminder drafts in three tones (nothing is sent), plus v3 reminder stages with clear pause reasons, customer disputes and deductions with reasons, owners and decision dates, contact log, pre-sale credit check with total exposure and risk grades, 4-week expected-collections forecast without double counting, customer balances by overdue period, oldest-due-first receipt allocation, customer statements, average collection days, unified import, local Excel export whose first sheet re-imports cleanly, validated JSON backup, month closing and balance checks. Dates are shown and exported as DD/MM/YYYY. Fictional SAMPLE data only, nothing is sent.
 >
 > **Topics:** `accounts-receivable` `collections` `credit-control` `ar-aging` `dso` `arabic` `rtl` `excel` `openpyxl` `accounting` `cash-collection` `credit-limit`
 >
@@ -47,7 +47,7 @@
   وبعناوين أعمدة عربية أو إنجليزية.
 - ملف CSV المستورد قد تكون فواصله فاصلة أو فاصلة منقوطة أو علامة جدولة،
   والمبالغ تقبل الفاصلة العشرية مثل 50000,50.
-- تصدير Excel تقرير منسق من 16 ورقة عمل. أول ورقة اسمها **بيانات للاستيراد**
+- تصدير Excel تقرير منسق من 19 ورقة عمل. أول ورقة اسمها **بيانات للاستيراد**
   وفيها كل السجلات، وهي التي يقرأها الاستيراد عند إعادة استيراد الملف نفسه،
   فتعود البيانات بالمجاميع نفسها. التواريخ في ملف Excel خلايا تاريخ حقيقية
   منسقة بصيغة dd/mm/yyyy، والأرقام أرقام وليست نصا.
@@ -55,6 +55,15 @@
   ويمكن إعادة استيراده بالمجاميع نفسها.
 - رسائل الخطأ بالعربية وتوضح رقم السطر والمطلوب، مثال:
   تاريخ الإصدار غير صحيح، اكتبه يوم/شهر/سنة، مثال: 01/12/2026.
+
+## تحديث الإصدار 4 في 30/12/2026
+
+- **مؤشر كفاءة التحصيل CEI** لفترة تختارها: ما تم تحصيله فعلا من المستحقات القابلة للتحصيل، مع رصيد افتتاحي وصادر ومحصل وختامي وفحص صفر، و**متوسط ايام التاخير ADD** مرجح بمبالغ المتاخر.
+- **قائمة اولويات التحصيل** مرتبة بدرجة شفافة من المخاطر وطول التاخير والوعود التي لم يتم الوفاء بها والاعتراضات، مع اجراء تال مقترح لكل عميل. ترتيب عمل فقط، ولا يتغير اي سجل تلقائيا.
+- **تركز المخاطر**: اكبر 5 عملاء ونسبتهم من المستحقات والمتاخر، ونسب المجموعات.
+- **الاتجاه الشهري**: فواتير صادرة مقابل تحصيلات كل شهر ونسبة المحصل الى الصادر والرصيد التراكمي.
+- **مسودة تذكير** بثلاث نبرات (ودية ورسمية واشعار اخير) فيها الفواتير المتاخرة واجماليها، جاهزة للنسخ والمراجعة. التطبيق لا يرسل اي شيء.
+- تصدير Excel صار 19 ورقة عمل باضافة قائمة الاولويات وتركز المخاطر والاتجاه الشهري وفحصين صفريين جديدين، وملف Excel المصاحب صار 17 ورقة عمل بورقة كفاءة التحصيل والتركز بمعادلات حية. بيانات الاصدارات السابقة ونسخها الاحتياطية تحدث الى الاصدار 4 مع بقاء كل سجلاتها، واجماليات SAMPLE ثابتة: مستحقات 615,200 ومتاخر 278,700.
 
 ## تحديث الإصدار 3 في 29/12/2026
 

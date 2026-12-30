@@ -171,7 +171,7 @@ check("csv buckets reconcile",
 # ---------------------------------------------------------------- Excel
 from openpyxl import load_workbook
 wb = load_workbook(ROOT / "customer-collections-credit-control.xlsx")
-check("excel 16 sheets v3 home first guide last", len(wb.sheetnames) == 16
+check("excel 17 sheets v4 home first guide last", len(wb.sheetnames) == 17
       and wb.sheetnames[0] == "الرئيسية"
       and wb.sheetnames[-1] == "دليل الاستخدام والفحوص", str(wb.sheetnames))
 for _sh in ["كشف حساب عميل", "أداء مسؤولي التحصيل", "إغلاق الشهر وسجل الإجراءات",
@@ -258,7 +258,7 @@ for token, label in [
 ]:
     check(f"v2 html: {label}", token in html)
 for token, label in [
-    ("الإصدار الثالث", "v3 badge"), ("مراحل التذكير والمتابعة", "cadence section"),
+    ("الإصدار الرابع", "v4 badge"), ("periodMetrics", "CEI logic"), ("tb-worklist", "worklist"), ("tb-conc", "concentration"), ("tb-trend", "trend"), ("btn-draft", "reminder draft"), ("مسودة تذكير جاهزة للنسخ", "draft label"), ("مراحل التذكير والمتابعة", "cadence section"),
     ("tb-cadence", "cadence table"), ("btn-cadence-tasks", "cadence tasks"),
     ("اعتراضات العملاء والخصومات", "disputes section"), ("form-dispute", "dispute form"),
     ("سجل التواصل", "contacts section"), ("form-contact", "contact form"),
@@ -270,7 +270,7 @@ for token, label in [
     ("creditCheck", "credit check logic"), ("disputeStats", "dispute stats"),
     ("التطبيق لا يرسل أي رسائل", "no sending claim"),
 ]:
-    check(f"v3 html: {label}", token in html)
+    check(f"v4 html: {label}", token in html)
 check("v2 html: no CDN at all", "cdn" not in html.lower() and "exceljs" not in html.lower())
 check("v2 html: no shadda", "\u0651" not in html)
 
@@ -401,11 +401,25 @@ const v2state = JSON.parse(JSON.stringify(seed));
 delete v2state.disputes; delete v2state.contacts;
 v2state.customers.forEach(c=>{delete c.group; delete c.pendingExposure; delete c.reminders;});
 const v2restored = L.restoreBackup({app:"customer-collections-credit-control",version:2,state:v2state});
-assert.strictEqual(v2restored.version, 3);
+assert.strictEqual(v2restored.version, 4);
 assert.deepStrictEqual(v2restored.disputes, []); assert.deepStrictEqual(v2restored.contacts, []);
 assert.strictEqual(v2restored.customers[0].pendingExposure, 0);
 assert.strictEqual(v2restored.customers[0].reminders, "مفعلة");
-assert.strictEqual(L.makeBackup(st).version, 3);
+assert.strictEqual(L.makeBackup(st).version, 4);
+/* v4 CEI / ADD / worklist / concentration / trend / draft */
+const pm = L.periodMetrics(st, "2026-12-01", st.asOf);
+assert.strictEqual(pm.check, 0);
+assert.ok(pm.cei > 0 && pm.cei <= 1, "CEI in range "+pm.cei);
+assert.ok(pm.add > 0, "ADD positive");
+assert.strictEqual(pm.ending, d.ar);
+assert.ok(d.worklist.length > 0 && d.worklist[0].score >= d.worklist[d.worklist.length-1].score);
+assert.ok(d.worklist.every(w=>w.action && w.score>=0 && w.score<=100));
+assert.ok(d.concentration.top5.length===5 && d.concentration.top5Share>0 && d.concentration.top5Share<=1);
+assert.strictEqual(d.concentration.groups.reduce((x,g)=>x+g.ar,0), d.ar);
+assert.strictEqual(d.trend[d.trend.length-1].endingAR, d.ar);
+const draft = L.reminderDraft(st, d.worklist[0].code, "firm");
+assert.ok(draft.includes("تذكير رسمي") && draft.includes("[اسم المسؤول]"));
+assert.ok(L.reminderDraft(st, "ZZ", "soft") === "");
 /* dispute/contact import with numbered errors */
 const imp3 = L.importPreview(L.parseCSV([
  "record_type,id,customer,invoice,amount,reason,owner,opened,deadline,status,evidence,date,channel,outcome,next_date",
@@ -417,7 +431,7 @@ assert.deepStrictEqual(imp3.accepted.map(x=>x.kind), ["dispute","contact"]);
 assert.deepStrictEqual(imp3.rejected.map(x=>x.row), [3]);
 /* formatted Excel export + unified CSV roundtrip */
 const sheets = L.exportSheets(st);
-assert.strictEqual(sheets.length, 16);
+assert.strictEqual(sheets.length, 19);
 assert.strictEqual(sheets[0].name, "بيانات للاستيراد");
 assert.ok(sheets.some(s=>s.name==="كشوف العملاء"));
 assert.ok(sheets.some(s=>s.name==="مراحل التذكير والمتابعة") && sheets.some(s=>s.name==="اعتراضات العملاء والخصومات")
@@ -482,7 +496,7 @@ console.log("NODE_LOGIC_OK");
     with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False, encoding="utf-8") as fh:
         fh.write(node_test); tmp = fh.name
     r = subprocess.run([node, tmp], capture_output=True, text=True)
-    check("v3 Node logic cadence/disputes/forecast/credit/import/backup",
+    check("v4 Node logic cadence/disputes/forecast/credit/CEI/worklist/draft/import/backup",
           r.returncode == 0 and "NODE_LOGIC_OK" in r.stdout,
           (r.stdout + r.stderr)[:600])
 

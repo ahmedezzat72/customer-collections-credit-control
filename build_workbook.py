@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Build customer-collections-credit-control.xlsx — Arabic RTL, SAMPLE data only.
 
+v4 (2026-12-30): CEI/ADD, concentration and monthly trend sheet added.
 v3 (2026-12-29): Home sheet first with links to every sheet, reminder ladder,
 customer disputes/deductions, contact log, credit check + risk grades and
 4-week collection forecast. Guide sheet last. v2 statement/collector/lock kept.
@@ -171,6 +172,7 @@ DISP = "اعتراضات العملاء والخصومات"
 CONT = "سجل التواصل"
 CREDIT = "فحص الائتمان والمخاطر"
 FORECAST = "المبالغ المتوقع تحصيلها"
+EFF = "كفاءة التحصيل والتركز"
 HOLD_THRESHOLD_DAYS = 60
 
 # row capacities (seed + spare rows with guarded formulas)
@@ -268,6 +270,7 @@ def build():
         (CONT, "سجل التواصل والنتيجة والمتابعة التالية"),
         (CREDIT, "فحص قبل بيع مقترح ودرجات مخاطر وسلوك سداد"),
         (FORECAST, "توقع تحصيل 4 اسابيع من غير ازدواج"),
+        (EFF, "مؤشر كفاءة التحصيل CEI ومتوسط التاخير وتركز اكبر العملاء والاتجاه الشهري"),
         (STMT, "كشف حساب عميل بفترة"),
         (PERF, "أداء مسؤولي التحصيل ومتوسط أيام التحصيل"),
         (LOCK, "توثيق إغلاق الشهر وسجل الإجراءات"),
@@ -725,6 +728,44 @@ def build():
     put(ws, 10, 8, "هذا المبلغ يحتاج إلى متابعة وقرار، لذلك لا يدخل في المتوقع تحصيله إلا بقدر وعود السداد القادمة.", font=SMALL)
     ws.print_area = "A1:H10"
 
+
+    # ---------------------------------------------------------- v4 efficiency
+    ws = wb.create_sheet(EFF)
+    setup_sheet(ws, EFF, [38, 20, 20, 20, 52], landscape=False, tab=ROSE)
+    title_block(ws, "كفاءة التحصيل وتركز المخاطر والاتجاه الشهري",
+                "SAMPLE • الاصفر لفترة القياس والازرق معادلات حية من الفواتير والتحصيلات والعملاء", 5)
+    put(ws, 4, 1, "فترة CEI من تاريخ", LIGHT_FILL, font=BOLD)
+    put(ws, 4, 2, date(2026,12,1), YELLOW, DATEFMT, align=CENTER)
+    put(ws, 5, 1, "فترة CEI الى تاريخ", LIGHT_FILL, font=BOLD)
+    put(ws, 5, 2, f"='{DASH}'!B4", BLUE, DATEFMT, align=CENTER)
+    rows_eff = [
+        ("رصيد افتتاحي", f"=SUMIFS('{INV}'!F4:F{INV_LAST},'{INV}'!D4:D{INV_LAST},\"<\"&B4)-SUMIFS('{ALLOC}'!E4:E{ALLOC_LAST},'{ALLOC}'!B4:B{ALLOC_LAST},\"<\"&B4)", MONEY),
+        ("فواتير صادرة في الفترة", f"=SUMIFS('{INV}'!F4:F{INV_LAST},'{INV}'!D4:D{INV_LAST},\">=\"&B4,'{INV}'!D4:D{INV_LAST},\"<=\"&B5)", MONEY),
+        ("تحصيلات الفترة", f"=SUMIFS('{ALLOC}'!E4:E{ALLOC_LAST},'{ALLOC}'!B4:B{ALLOC_LAST},\">=\"&B4,'{ALLOC}'!B4:B{ALLOC_LAST},\"<=\"&B5)", MONEY),
+        ("رصيد ختامي", f"=B6+B7-B8", MONEY),
+        ("ختامي لم يحن موعده", f"=SUMIFS('{INV}'!H4:H{INV_LAST},'{INV}'!E4:E{INV_LAST},\">\"&B5)", MONEY),
+        ("مؤشر كفاءة التحصيل CEI", f"=IF((B6+B7-B10)=0,0,(B6+B7-B9)/(B6+B7-B10))", PCT),
+        ("متوسط ايام التاخير ADD", f"=IF(SUMIFS('{INV}'!H4:H{INV_LAST},'{INV}'!I4:I{INV_LAST},\">0\")=0,0,SUMPRODUCT('{INV}'!H4:H{INV_LAST},'{INV}'!I4:I{INV_LAST})/SUMIFS('{INV}'!H4:H{INV_LAST},'{INV}'!I4:I{INV_LAST},\">0\"))", '0.0'),
+        ("فحص الفترة (صفر)", f"=B6+B7-B8-B9", MONEY),
+        ("اكبر 5 عملاء من المستحقات", f"=LARGE('{CUST}'!F4:F{CUST_LAST},1)+LARGE('{CUST}'!F4:F{CUST_LAST},2)+LARGE('{CUST}'!F4:F{CUST_LAST},3)+LARGE('{CUST}'!F4:F{CUST_LAST},4)+LARGE('{CUST}'!F4:F{CUST_LAST},5)", MONEY),
+        ("نسبة اكبر 5 من الاجمالي", f"=IF(SUM('{CUST}'!F4:F{CUST_LAST})=0,0,B14/SUM('{CUST}'!F4:F{CUST_LAST}))", PCT),
+    ]
+    # note row offsets: first metric row is 6
+    for i,(label,formula,fmt) in enumerate(rows_eff):
+        r=6+i
+        put(ws, r, 1, label, LIGHT_FILL, font=BOLD)
+        put(ws, r, 2, formula, BLUE, fmt, BOLD, CENTER)
+    put(ws, 6, 5, "CEI يقيس ما تم تحصيله من المستحقات القابلة للتحصيل في الفترة. ADD مرجح بمبالغ المتاخر. التركز يبين اثر اكبر العملاء.", font=SMALL)
+    header_row(ws, 17, ["الشهر", "فواتير صادرة", "تحصيلات", "نسبة المحصل الى الصادر", "ملاحظة"])
+    for i,m in enumerate([8,9,10,11,12]):
+        r=18+i
+        put(ws, r, 1, date(2026,m,1), YELLOW, 'mm/yyyy', align=CENTER)
+        put(ws, r, 2, f"=SUMIFS('{INV}'!$F$4:$F${INV_LAST},'{INV}'!$D$4:$D${INV_LAST},\">=\"&$A{r},'{INV}'!$D$4:$D${INV_LAST},\"<\"&EDATE($A{r},1))", BLUE, MONEY)
+        put(ws, r, 3, f"=SUMIFS('{ALLOC}'!$E$4:$E${ALLOC_LAST},'{ALLOC}'!$B$4:$B${ALLOC_LAST},\">=\"&$A{r},'{ALLOC}'!$B$4:$B${ALLOC_LAST},\"<\"&EDATE($A{r},1))", BLUE, MONEY)
+        put(ws, r, 4, f"=IF(B{r}=0,0,C{r}/B{r})", BLUE, PCT, align=CENTER)
+        put(ws, r, 5, "اتجاه شهري من بيانات SAMPLE، غير الشهر الاصفر لعرض شهر اخر.", font=SMALL)
+    ws.print_area = "A1:E22"
+
     # ---------------------------------------------------------- guide (last)
     ws = wb.create_sheet(GUIDE)
     setup_sheet(ws, GUIDE, [34, 86], landscape=False, tab=ROSE)
@@ -755,6 +796,7 @@ def build():
         ("سجل التواصل", f"ورقة عمل «{CONT}» توثق نتيجة التواصل وموعد المتابعة التالية، والتواصل الحديث يوقف التذكير مؤقتا."),
         ("فحص الائتمان والمخاطر", f"في ورقة عمل «{CREDIT}» غير كود العميل وقيمة البيع المقترح، فيظهر إجمالي التعرض بعد البيع والمتاح من الحد والقرار المقترح. الطلبات التي لم تصدر لها فواتير بعد والمجموعة وتذكيرات المتابعة موجودة في ورقة عمل العملاء، ودرجة المخاطر اقتراح فقط."),
         ("المبالغ المتوقع تحصيلها", f"ورقة عمل «{FORECAST}» تعرض أربعة أسابيع: وعود سداد قادمة زائد مستحقات لا يغطيها وعد. راجع تسوية منع الازدواج الصفراء عند تغيير البيانات، أما تطبيق الويب فيحسبها تلقائيا."),
+        ("كفاءة التحصيل والتركز", f"ورقة عمل «{EFF}» تحسب CEI لفترة تختارها ومتوسط ايام التاخير ADD وتركز اكبر 5 عملاء واتجاها شهريا للصادر مقابل المحصل، وكلها معادلات حية."),
         ("حدود النموذج", "هذا نموذج لمتابعة التحصيل وحدود الائتمان للعرض والتعلم، وليس نظاما محاسبيا متكاملا ولا بديلا عن مراجعة محاسب مختص للبيانات الحقيقية."),
     ]
     r = 4

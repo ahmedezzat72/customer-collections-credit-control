@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>تحصيل العملاء ومتابعة حدود الائتمان | Customer Collections &amp; Credit Control</title>
-<meta name="description" content="Arabic RTL customer collections and credit-limit follow-up: invoice aging by days overdue, receipt allocation, payment promises, reminder stages, customer disputes, contact log, pre-sale credit check, risk grades and a 4-week collection forecast. Dates shown day/month/year. SAMPLE data only.">
+<meta name="description" content="Arabic RTL customer collections and credit-limit follow-up: invoice aging by days overdue, receipt allocation, payment promises, reminder stages, disputes, contact log, pre-sale credit check, risk grades, 4-week forecast, collection effectiveness (CEI), priority worklist, concentration risk, monthly trend and copy-ready reminder drafts (nothing is sent). Dates shown day/month/year. SAMPLE data only.">
 <style>
 :root{
   --indigo:#2b2350; --indigo2:#3d348b; --indigo3:#574b9e;
@@ -175,7 +175,7 @@ button:active{transform:translateY(1px)}
 <body>
 <div class="wrap">
 <header class="hero">
-  <span class="badge">الإصدار الثالث — يبدأ بصفحة فارغة، وبيانات SAMPLE التجريبية اختيارية</span>
+  <span class="badge">الإصدار الرابع — يبدأ بصفحة فارغة، وبيانات SAMPLE التجريبية اختيارية</span>
   <h1>تحصيل العملاء ومتابعة حدود الائتمان</h1>
   <p>تابع فواتير العملاء ومبالغهم المتأخرة، ووزع كل مبلغ تحصيل على فواتيره،
      وسجل وعود السداد والتواصل مع العملاء واعتراضاتهم، وافحص حد الائتمان قبل أي بيع آجل جديد.
@@ -198,7 +198,7 @@ button:active{transform:translateY(1px)}
   <a href="#promises">وعود السداد</a><a href="#tasks">مهام المتابعة</a><a href="#cadence">مراحل التذكير والمتابعة</a>
   <a href="#disputes">اعتراضات العملاء والخصومات</a><a href="#contacts">سجل التواصل</a>
   <a href="#credit-check">فحص الائتمان ودرجة المخاطر</a><a href="#forecast">المتوقع تحصيله</a>
-  <a href="#analytics">متوسط أيام التحصيل وأداء المسؤولين</a><a href="#data">إغلاق الشهر وسجل الإجراءات</a><a href="#guide">دليل الاستخدام</a>
+  <a href="#v4">كفاءة التحصيل والاولويات</a><a href="#analytics">متوسط أيام التحصيل وأداء المسؤولين</a><a href="#data">إغلاق الشهر وسجل الإجراءات</a><a href="#guide">دليل الاستخدام</a>
 </nav>
 
 <div class="mode-banner" id="mode-banner" role="status"></div>
@@ -380,6 +380,34 @@ button:active{transform:translateY(1px)}
   <p class="sub" id="forecast-note" role="status"></p>
 </section>
 
+
+<section class="card" id="v4">
+  <h2>كفاءة التحصيل وقائمة الاولويات وتركز المخاطر</h2>
+  <p class="sub">مؤشر كفاءة التحصيل CEI يقيس ما تم تحصيله فعلا من المستحقات القابلة للتحصيل في الفترة، ومتوسط ايام التاخير ADD مرجح بالمبالغ المتاخرة. قائمة الاولويات ترتب العملاء بدرجة شفافة من المخاطر وطول التاخير والوعود التي لم يتم الوفاء بها، وهي اقتراح ترتيب عمل فقط. مسودة التذكير جاهزة للنسخ والمراجعة، والتطبيق لا يرسل اي شيء.</p>
+  <div class="toolbar">
+    <div><label for="cei-from">فترة CEI من تاريخ</label><input id="cei-from" type="date"></div>
+    <div><label for="cei-to">الى تاريخ</label><input id="cei-to" type="date"></div>
+  </div>
+  <div id="cei-out" class="checks" role="status"></div>
+  <h3 style="margin-top:18px">قائمة اولويات التحصيل</h3>
+  <div class="table-scroll"><table><thead><tr><th>الترتيب</th><th>العميل</th><th>المسؤول</th><th>المستحقات</th><th>المتاخر</th><th>اقصى تاخير</th><th>المخاطر</th><th>درجة الاولوية</th><th>الاجراء التالي</th></tr></thead>
+  <tbody id="tb-worklist"></tbody></table></div>
+  <h3 style="margin-top:18px">تركز المخاطر: اكبر العملاء والمجموعات</h3>
+  <p class="sub" id="conc-note" role="status"></p>
+  <div class="table-scroll"><table><thead><tr><th>العميل / المجموعة</th><th>المستحقات</th><th>نسبتها من الاجمالي</th><th>المتاخر</th><th>نسبته من المتاخر</th></tr></thead>
+  <tbody id="tb-conc"></tbody></table></div>
+  <h3 style="margin-top:18px">الاتجاه الشهري: صادر مقابل محصل</h3>
+  <div class="table-scroll"><table><thead><tr><th>الشهر</th><th>فواتير صادرة</th><th>تحصيلات</th><th>نسبة المحصل الى الصادر</th><th>رصيد ختامي تراكمي</th></tr></thead>
+  <tbody id="tb-trend"></tbody></table></div>
+  <h3 style="margin-top:18px">مسودة تذكير جاهزة للنسخ</h3>
+  <div class="toolbar">
+    <div><label for="draft-customer">العميل</label><select id="draft-customer"></select></div>
+    <div><label for="draft-tone">نبرة المسودة</label><select id="draft-tone"><option value="soft">ودية</option><option value="firm">رسمية</option><option value="final">اشعار اخير</option></select></div>
+  </div>
+  <div class="btns"><button type="button" id="btn-draft">انشاء المسودة</button>
+  <button type="button" class="ghost" id="btn-copy-draft">نسخ المسودة</button></div>
+  <textarea id="draft-out" rows="9" style="width:100%;box-sizing:border-box" aria-label="مسودة التذكير"></textarea>
+</section>
 <section class="card" id="analytics">
   <h2>متوسط أيام التحصيل لكل عميل وأداء مسؤولي التحصيل واقتراحات إيقاف البيع الآجل</h2>
   <p class="sub">اقتراح إيقاف البيع الآجل تنبيه فقط، ولا يغير حالة العميل تلقائيا. يظهر الاقتراح إذا تجاوزت نسبة استخدام الحد 100% أو تجاوز التأخير عدد الأيام الذي تحدده هنا. القرار النهائي لك، وتغير حالة العميل بنفسك من نموذجه.</p>
@@ -427,6 +455,7 @@ button:active{transform:translateY(1px)}
     <li>سجل التواصل يوثق نتيجة كل مكالمة أو رسالة أو زيارة وموعد المتابعة التالية. التواصل خلال آخر 6 أيام يوقف تذكير الفاتورة مؤقتا، ما لم يصل تأخيرها إلى 30 يوما.</li>
     <li>فحص حد الائتمان قبل البيع يجمع رصيد مستحقات العميل ومبلغ طلباته التي لم تصدر لها فواتير بعد وقيمة البيع المقترح، ويقارن المجموع بالحد، مع مراعاة التأخير والوعود التي لم يتم الوفاء بها والاعتراضات المفتوحة. النتيجة اقتراح فقط. درجة مخاطر العميل من صفر إلى 100، وتفاصيلها في جدول درجة المخاطر وانتظام السداد.</li>
     <li>المبالغ المتوقع تحصيلها في 4 أسابيع تحسب وعود السداد القادمة أولا، ثم باقي المستحق الذي لا يغطيه وعد، دون حساب أي مبلغ مرتين. المبالغ المتأخرة بلا وعد سداد كاف تظهر وحدها.</li>
+    <li>الاصدار الرابع: مؤشر كفاءة التحصيل CEI لفترة تختارها ومتوسط ايام التاخير ADD، وقائمة اولويات مرتبة بدرجة شفافة، وتركز اكبر 5 عملاء والمجموعات، واتجاه شهري للصادر مقابل المحصل، ومسودة تذكير بثلاث نبرات جاهزة للنسخ والمراجعة. لا يرسل التطبيق اي رسالة، وبيانات الاصدارات السابقة ونسخها الاحتياطية تحدث مع بقاء كل سجلاتها.</li>
     <li>يحفظ اختيار الوضع الليلي في هذا المتصفح. يقبل الاستيراد الاعتراضات وسجل التواصل وحقول مجموعة العميل والطلبات بلا فاتورة والتذكير. بيانات الإصدارين الأول والثاني ونسخهما الاحتياطية يتم تحديثها مع بقاء كل سجلاتها.</li>
     <li>مسح كل البيانات يحتاج إلى تأكيدين وكتابة كلمة «مسح». خذ نسخة احتياطية JSON أولا إذا كنت تحتاج إلى بياناتك، فالبيانات محفوظة في متصفحك فقط، فلا تعتمد عليها وحدها نسخة وحيدة.</li>
   </ol>
@@ -543,7 +572,7 @@ function validDate(v){
 }
 function daysBetween(a,b){ return Math.round((new Date(b+"T00:00:00Z")-new Date(a+"T00:00:00Z"))/86400000); }
 function emptyState(asOf){
-  return {version:3, mode:"empty", asOf: asOf || new Date().toISOString().slice(0,10),
+  return {version:4, mode:"empty", asOf: asOf || new Date().toISOString().slice(0,10),
     customers:[], invoices:[], allocations:[], promises:[], tasks:[],
     disputes:[], contacts:[],
     lockedMonths:[], auditLog:[], holdThresholdDays:60};
@@ -565,7 +594,7 @@ function migrateState(s){
   const creditMap={"محجوب":"موقوف البيع الآجل","مراقبة":"تحت المتابعة"};
   out.customers.forEach(c=>{ if(creditMap[c.creditStatus]) c.creditStatus=creditMap[c.creditStatus]; });
   out.promises.forEach(p=>{ if(p.status==="منكسر") p.status="لم يتم الوفاء به"; });
-  out.version = 3;
+  out.version = 4;
   return out;
 }
 const isLockedIn = (st,date) => (st.lockedMonths||[]).includes(String(date||"").slice(0,7));
@@ -907,7 +936,9 @@ function deriveState(st){
       openAmount:disputes.filter(x=>x.reason===reason && x.open).reduce((s,x)=>s+num(x.amount),0),
       totalAmount:disputes.filter(x=>x.reason===reason).reduce((s,x)=>s+num(x.amount),0)}))
       .filter(r=>r.count>0).sort((a,b)=>b.openAmount-a.openAmount)};
+  const _partial={cust,ar,overdue};
   return {inv, cust, promises, collectors, disputes, contacts, cadence, forecast, disputeStats,
+    concentration:concentration(_partial), worklist:priorityWorklist(_partial), trend:monthlyTrend(st),
     invoiced, receipts, ar, overdue, aging, periodDays,
     dso: invoiced>0 ? ar/invoiced*periodDays : 0,
     collectionRate: invoiced>0 ? receipts/invoiced : 0,
@@ -920,6 +951,85 @@ function deriveState(st){
     holds: cust.filter(c=>c.creditStatus==="موقوف البيع الآجل").length,
     suggestedHolds: cust.filter(c=>c.suggestHold),
     avgUtil: cust.length ? cust.reduce((s,c)=>s+c.util,0)/cust.length : 0};
+}
+
+/* v4 period metrics: CEI = collected share of collectible receivables in a
+   period. ADD = balance-weighted days delinquent of overdue open items. */
+function periodMetrics(st, from, to){
+  const balAt = date => st.invoices.filter(i=>i.issue<=date).reduce((x,i)=>x+num(i.amount),0)
+    - st.allocations.filter(a=>a.date<=date).reduce((x,a)=>x+num(a.amount),0);
+  const dayBefore = addDays(from,-1);
+  const opening = balAt(dayBefore);
+  const sales = st.invoices.filter(i=>i.issue>=from && i.issue<=to).reduce((x,i)=>x+num(i.amount),0);
+  const collections = st.allocations.filter(a=>a.date>=from && a.date<=to).reduce((x,a)=>x+num(a.amount),0);
+  const ending = balAt(to);
+  const endingCurrent = st.invoices.filter(i=>i.issue<=to && i.due>to).reduce((x,i)=>{
+    const paidTo = st.allocations.filter(a=>a.invoice===i.id && a.date<=to).reduce((y,a)=>y+num(a.amount),0);
+    return x + Math.max(0, num(i.amount)-paidTo); },0);
+  const collectible = opening + sales - endingCurrent;
+  const cei = collectible>0 ? (opening+sales-ending)/collectible : 0;
+  const d = deriveState(st);
+  const add = d.overdue>0 ? d.inv.filter(i=>i.balance>0&&i.overdueDays>0)
+    .reduce((x,i)=>x+i.balance*i.overdueDays,0)/d.overdue : 0;
+  return {from,to,opening:Math.round(opening*100)/100,sales,collections,
+    ending:Math.round(ending*100)/100,endingCurrent:Math.round(endingCurrent*100)/100,
+    cei, add, check: Math.round((opening+sales-collections-ending)*100)/100};
+}
+function monthlyTrend(st){
+  const months=[...new Set([...st.invoices.map(i=>i.issue.slice(0,7)),
+    ...st.allocations.map(a=>a.date.slice(0,7))])].sort();
+  let cum=0;
+  return months.map(m=>{
+    const invoiced=st.invoices.filter(i=>i.issue.slice(0,7)===m).reduce((x,i)=>x+num(i.amount),0);
+    const collected=st.allocations.filter(a=>a.date.slice(0,7)===m).reduce((x,a)=>x+num(a.amount),0);
+    cum=Math.round((cum+invoiced-collected)*100)/100;
+    return {month:m,invoiced,collected,ratio:invoiced>0?collected/invoiced:0,endingAR:cum};
+  });
+}
+function concentration(d){
+  const sorted=[...d.cust].filter(c=>c.ar>0).sort((a,b)=>b.ar-a.ar);
+  const top5=sorted.slice(0,5);
+  const groups={};
+  d.cust.forEach(c=>{ const g=c.group||"بلا مجموعة"; groups[g]=groups[g]||{group:g,ar:0,overdue:0,exposure:0,customers:0};
+    groups[g].ar+=c.ar; groups[g].overdue+=c.overdue; groups[g].exposure+=c.exposure; groups[g].customers++; });
+  return {top5:top5.map(c=>({code:c.code,name:c.name,ar:c.ar,overdue:c.overdue,
+      share:d.ar>0?c.ar/d.ar:0, overdueShare:d.overdue>0?c.overdue/d.overdue:0})),
+    top5Share:d.ar>0?top5.reduce((x,c)=>x+c.ar,0)/d.ar:0,
+    top5OverdueShare:d.overdue>0?top5.reduce((x,c)=>x+c.overdue,0)/d.overdue:0,
+    groups:Object.values(groups).sort((a,b)=>b.ar-a.ar)
+      .map(g=>({...g,share:d.ar>0?g.ar/d.ar:0}))};
+}
+function priorityWorklist(d){
+  return d.cust.filter(c=>c.ar>0.005).map(c=>{
+    const score=Math.round(Math.min(100, c.riskScore*0.45
+      + Math.min(25,c.maxOverdueDays/4) + Math.min(15,c.brokenPromises*5)
+      + (c.overdue>0?10:0) + Math.min(5,c.openDisputes*2)));
+    const action=c.maxOverdueDays>60?"تصعيد ومراجعة إيقاف البيع الآجل قبل أي بيع جديد"
+      : c.brokenPromises>0?"اتصال اليوم وطلب موعد سداد مكتوب بعد وعد لم يتم الوفاء به"
+      : c.openDisputes>0?"حسم الاعتراض المفتوح او تحديد موعد بت واضح"
+      : c.overdue>0?"مكالمة متابعة وكشف حساب وطلب وعد سداد محدد"
+      : "تاكيد موعد السداد قبل الاستحقاق";
+    return {code:c.code,name:c.name,collector:c.collector,ar:c.ar,overdue:c.overdue,
+      maxOverdueDays:c.maxOverdueDays,riskGrade:c.riskGrade,score,action};
+  }).sort((a,b)=>b.score-a.score||b.overdue-a.overdue);
+}
+/* Copy-ready reminder draft. Nothing is sent; review before use. */
+function reminderDraft(st, customerCode, tone){
+  const d=deriveState(st); const c=d.cust.find(x=>x.code===customerCode);
+  if(!c) return "";
+  const rows=d.inv.filter(i=>i.customer===customerCode&&i.balance>0.005&&i.overdueDays>0)
+    .sort((a,b)=>a.due.localeCompare(b.due));
+  const total=rows.reduce((x,i)=>x+i.balance,0);
+  const head=tone==="final"?"اشعار اخير بخصوص مستحقات متاخرة"
+    : tone==="firm"?"تذكير رسمي بمستحقات متاخرة":"تذكير ودي بموعد السداد";
+  const lines=rows.map(i=>"- فاتورة "+i.id+" استحقت في "+fmtDateDMY(i.due)
+    +" والمتبقي "+i.balance.toLocaleString("en-US")+" (تاخير "+i.overdueDays+" يوم)");
+  return head+"\nالسادة / "+c.name+" المحترمين،\n"
+    +(rows.length? "نحيطكم علما بان المبالغ التالية ما زالت مستحقة حتى "+fmtDateDMY(st.asOf)+":\n"
+      +lines.join("\n")+"\nاجمالي المتاخر: "+total.toLocaleString("en-US")+"\n"
+      +"برجاء السداد او التواصل لتحديد موعد سداد مكتوب. اذا كان السداد تم بالفعل، برجاء ارسال ما يفيد لمراجعة الحساب."
+      : "لا توجد مبالغ متاخرة على حسابكم حتى "+fmtDateDMY(st.asOf)+". شكرا لالتزامكم.")
+    +"\nمع الشكر،\n[اسم المسؤول]";
 }
 /* Credit check before a proposed sale. Suggestion only: it never changes
    the customer status, limit or any invoice. */
@@ -1207,7 +1317,7 @@ function importPreview(rows, st){
 }
 /* ---- backup / export ---- */
 function makeBackup(st){
-  return {app:"customer-collections-credit-control", version:3,
+  return {app:"customer-collections-credit-control", version:4,
     exportedAt:new Date().toISOString(), state:clone(st)};
 }
 function restoreBackup(obj){
@@ -1285,12 +1395,21 @@ function exportSheets(st){
       .concat([["الإجمالي","","",d.forecast.totalPromise,
         d.forecast.weeks.reduce((s,w)=>s+w.dueUnpromised,0),d.forecast.totalExpected],
         ["متأخر بلا وعد سداد كاف","","","","",d.forecast.overdueNoPromise]] )},
+    {name:"قائمة اولويات التحصيل", rows:[["الترتيب","كود العميل","اسم العميل","مسؤول التحصيل","رصيد المستحقات","المبلغ المتاخر","اقصى تاخير بالايام","تصنيف المخاطر","درجة الاولوية","الاجراء التالي"]]
+      .concat(d.worklist.map((w,idx)=>[idx+1,w.code,w.name,w.collector,w.ar,w.overdue,w.maxOverdueDays,w.riskGrade,w.score,w.action]))},
+    {name:"تركز المخاطر", rows:[["كود العميل","اسم العميل","رصيد المستحقات","نسبة من الاجمالي %","المبلغ المتاخر","نسبة من المتاخر %"]]
+      .concat(d.concentration.top5.map(c=>[c.code,c.name,c.ar,Math.round(c.share*1000)/10,c.overdue,Math.round(c.overdueShare*1000)/10]))
+      .concat([["اكبر 5 عملاء","","",Math.round(d.concentration.top5Share*1000)/10,"",Math.round(d.concentration.top5OverdueShare*1000)/10]])},
+    {name:"الاتجاه الشهري", rows:[["الشهر","فواتير صادرة","تحصيلات","نسبة التحصيل الى الصادر %","رصيد ختامي تراكمي"]]
+      .concat(d.trend.map(t=>[fmtDateDMY(t.month),t.invoiced,t.collected,Math.round(t.ratio*1000)/10,t.endingAR]))},
     {name:"الفحوص", rows:[["الفحص","النتيجة"],
       ["إجمالي الفواتير - التحصيلات - أرصدة الفواتير المتبقية",(d.invoiced-d.receipts)-d.inv.reduce((s,i)=>s+i.balance,0)],
       ["مجموع فترات التأخير - رصيد مستحقات العملاء",d.aging.reduce((s,a)=>s+a.amount,0)-d.ar],
       ["مستحقات العملاء - أرصدة الفواتير المتبقية",d.cust.reduce((s,c)=>s+c.ar,0)-d.inv.reduce((s,i)=>s+i.balance,0)],
       ["مجموع الأسابيع الأربعة - إجمالي المتوقع تحصيله",d.forecast.weeks.reduce((s,w)=>s+w.expected,0)-d.forecast.totalExpected],
-      ["التعرض الائتماني - رصيد المستحقات - مبلغ الطلبات التي لم تصدر لها فواتير بعد",d.cust.reduce((s,c)=>s+c.exposure,0)-d.ar-d.cust.reduce((s,c)=>s+c.pendingExposure,0)]]}
+      ["التعرض الائتماني - رصيد المستحقات - مبلغ الطلبات التي لم تصدر لها فواتير بعد",d.cust.reduce((s,c)=>s+c.exposure,0)-d.ar-d.cust.reduce((s,c)=>s+c.pendingExposure,0)],
+      ["مجموع تركز المجموعات - رصيد المستحقات",d.concentration.groups.reduce((s,g)=>s+g.ar,0)-d.ar],
+      ["اخر رصيد تراكمي شهري - رصيد المستحقات",(d.trend.length?d.trend[d.trend.length-1].endingAR:0)-d.ar]]}
   ];
 }
 function buildExcelXml(sheets){
@@ -1363,7 +1482,7 @@ return {BUCKETS, DISPUTE_REASONS, DISPUTE_STATUSES, CONTACT_CHANNELS,
   validateState, promiseAutoStatus, deriveState, creditCheck, cadenceStage,
   planAutoAllocate, buildStatement,
   parseCSV, normHeader, parseAmountAr, excelDateToISO, fmtDateDMY, pickImportRows, importPreview,
-  makeBackup, restoreBackup, exportSheets, buildExcelXml, unifiedCsv};
+  makeBackup, restoreBackup, exportSheets, buildExcelXml, unifiedCsv, periodMetrics, monthlyTrend, concentration, priorityWorklist, reminderDraft};
 })();
 if(typeof module !== "undefined" && module.exports) module.exports = CollectionsLogic;
 </script>
@@ -1432,7 +1551,7 @@ function fillSelects(d){
     .forEach(sel => { const v=sel.value;
       sel.innerHTML = state.customers.map(c=>`<option value="${esc(c.code)}">${esc(c.name)} (${esc(c.code)})</option>`).join("");
       if(v) sel.value=v; });
-  ["aa-customer","st-customer","cc-customer"].forEach(id=>{ const sel=$(id), v=sel.value;
+  ["aa-customer","st-customer","cc-customer","draft-customer"].forEach(id=>{ const sel=$(id), v=sel.value;
     sel.innerHTML = state.customers.map(c=>`<option value="${esc(c.code)}">${esc(c.name)} (${esc(c.code)})</option>`).join("");
     if(v) sel.value=v; });
   if(!$("aa-date").value) $("aa-date").value = state.asOf;
@@ -1440,6 +1559,8 @@ function fillSelects(d){
   if(!$("st-from").value && state.invoices.length)
     $("st-from").value = state.invoices.map(i=>i.issue).sort()[0];
   $("hold-threshold").value = state.holdThresholdDays;
+  if(!$("cei-to").value) $("cei-to").value = state.asOf;
+  if(!$("cei-from").value) $("cei-from").value = state.asOf.slice(0,8)+"01";
   const invSel = document.querySelector('#form-allocation select[name="invoice"]');
   const v = invSel.value;
   invSel.innerHTML = d.inv.map(i=>`<option value="${esc(i.id)}">${esc(i.id)} — ${esc(custName(i.customer))} — متبقٍ ${money(Math.max(0,i.balance))}</option>`).join("");
@@ -1653,6 +1774,34 @@ function render(){
   $("forecast-note").textContent = "المبلغ المتأخر بلا وعد سداد كاف: "+money(d.forecast.overdueNoPromise)
     +" — يحتاج إلى متابعة وقرار، لذلك لم يدخل في المبلغ المتوقع إلا بقدر وعود السداد القادمة.";
 
+  /* v4: CEI/ADD, priority worklist, concentration, monthly trend */
+  const ceiFrom=$("cei-from").value||state.asOf, ceiTo=$("cei-to").value||state.asOf;
+  const pm=CollectionsLogic.periodMetrics(state, ceiFrom<=ceiTo?ceiFrom:ceiTo, ceiFrom<=ceiTo?ceiTo:ceiFrom);
+  $("cei-out").innerHTML=[["مؤشر كفاءة التحصيل CEI",pct(pm.cei)],
+    ["متوسط ايام التاخير ADD",pm.add.toFixed(1)+" يوم"],
+    ["رصيد افتتاحي للفترة",money(pm.opening)],["فواتير صادرة في الفترة",money(pm.sales)],
+    ["تحصيلات الفترة",money(pm.collections)],["رصيد ختامي للفترة",money(pm.ending)],
+    ["فحص الفترة (يجب ان يكون صفرا)",money(pm.check)]]
+    .map(x=>`<div class="check"><span>${esc(x[0])}</span><b>${esc(x[1])}</b></div>`).join("");
+  $("tb-worklist").innerHTML=d.worklist.length?d.worklist.map((w,i)=>`<tr><td class="num">${i+1}</td>
+    <td><b>${esc(w.name)}</b><br><small>${esc(w.code)}</small></td><td>${esc(w.collector)}</td>
+    <td class="num">${money(w.ar)}</td><td class="num">${money(w.overdue)}</td>
+    <td class="num">${w.maxOverdueDays} يوم</td><td>${pill(w.riskGrade)}</td>
+    <td class="num"><b>${w.score}</b></td><td>${esc(w.action)}</td></tr>`).join("")
+    :`<tr><td colspan="9" class="empty">لا توجد مستحقات مفتوحة.</td></tr>`;
+  $("conc-note").textContent="اكبر 5 عملاء يمثلون "+pct(d.concentration.top5Share)
+    +" من المستحقات و"+pct(d.concentration.top5OverdueShare)+" من المتاخر. كلما زاد التركز زاد اثر تاخر عميل واحد.";
+  $("tb-conc").innerHTML=d.concentration.top5.map(c=>`<tr><td><b>${esc(c.name)}</b><br><small>${esc(c.code)}</small></td>
+    <td class="num">${money(c.ar)}</td><td class="num">${pct(c.share)}</td>
+    <td class="num">${money(c.overdue)}</td><td class="num">${pct(c.overdueShare)}</td></tr>`).join("")
+    + d.concentration.groups.map(g=>`<tr><td>مجموعة: ${esc(g.group)} (${g.customers} عميل)</td>
+    <td class="num">${money(g.ar)}</td><td class="num">${pct(g.share)}</td>
+    <td class="num">${money(g.overdue)}</td><td class="num">${d.overdue>0?pct(g.overdue/d.overdue):"0.0%"}</td></tr>`).join("");
+  $("tb-trend").innerHTML=d.trend.length?d.trend.map(t=>`<tr><td class="num">${fmtDate(t.month)}</td>
+    <td class="num">${money(t.invoiced)}</td><td class="num">${money(t.collected)}</td>
+    <td class="num">${pct(t.ratio)}</td><td class="num">${money(t.endingAR)}</td></tr>`).join("")
+    :`<tr><td colspan="5" class="empty">لا توجد حركات بعد.</td></tr>`;
+
   renderLock();
   const taskRows = state.tasks.filter(t=>(!fCust||t.customer===fCust)
       &&matches(t.id+" "+custName(t.customer)+" "+t.type+" "+t.next));
@@ -1745,6 +1894,13 @@ document.addEventListener("click",e=>{
   if(ds.delDispute&&confirm("حذف هذا الاعتراض؟")){state.disputes=state.disputes.filter(x=>x.id!==ds.delDispute);save();render();}
   if(ds.delContact&&confirm("حذف سجل التواصل هذا؟")){state.contacts=state.contacts.filter(x=>x.id!==ds.delContact);save();render();}
 });
+["cei-from","cei-to"].forEach(id=>$(id).addEventListener("change",render));
+$("btn-draft").addEventListener("click",()=>{
+  $("draft-out").value=CollectionsLogic.reminderDraft(state,$("draft-customer").value,$("draft-tone").value);});
+$("btn-copy-draft").addEventListener("click",async()=>{
+  if(!$("draft-out").value) $("btn-draft").click();
+  try{ await navigator.clipboard.writeText($("draft-out").value); msg("تم نسخ مسودة التذكير. راجعها قبل الارسال، فالتطبيق لا يرسل اي شيء."); }
+  catch(e){ $("draft-out").select(); msg("حدد نص المسودة وانسخه يدويا."); }});
 ["f-search","f-customer","f-bucket","f-collector"].forEach(id=>$(id).addEventListener("input",render));
 $("f-asof").addEventListener("change",e=>{ if(e.target.value){state.asOf=e.target.value;save();render();} });
 /* ---- v2: import preview, local Excel, JSON backup, lock, wipe ---- */
