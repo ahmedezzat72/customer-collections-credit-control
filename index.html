@@ -178,10 +178,11 @@ html[data-theme="dark"] input[type="date"],html[data-theme="dark"] input[type="m
 <body>
 <div class="wrap">
 <header class="hero">
-  <span class="badge">الإصدار الرابع — يبدأ بصفحة فارغة، وبيانات SAMPLE التجريبية اختيارية</span>
+  <span class="badge">الإصدار الخامس — يبدأ بصفحة فارغة، وبيانات SAMPLE التجريبية اختيارية</span>
   <h1>تحصيل العملاء ومتابعة حدود الائتمان</h1>
   <p>تابع فواتير العملاء ومبالغهم المتأخرة، ووزع كل مبلغ تحصيل على فواتيره،
      وسجل وعود السداد والتواصل مع العملاء واعتراضاتهم، وافحص حد الائتمان قبل أي بيع آجل جديد.
+     وفي الاصدار الخامس خطط سداد بالاقساط، وتاريخ دفع متوقع من سلوك العميل، وتوقع تحصيل 13 اسبوعا بثلاثة سيناريوهات، ولقطات شهرية للمقارنة.
      كل التواريخ هنا بصيغة يوم/شهر/سنة. التطبيق لا يرسل أي رسائل لأي عميل.</p>
   <p class="disclaimer">أداة ويب صممها محاسب بمساعدة الذكاء الاصطناعي. المستخدم الجديد يبدأ بصفحة فارغة،
      وبيانات SAMPLE اختيارية للتجربة فقط، وهي أسماء وأرقام خيالية وليست بيانات شركة حقيقية.
@@ -190,6 +191,7 @@ html[data-theme="dark"] input[type="date"],html[data-theme="dark"] input[type="m
     <a href="https://ahmedezzat72.github.io/" target="_blank" rel="noopener">محفظة أعمال أحمد عزت</a>
     <a href="https://github.com/ahmedezzat72" target="_blank" rel="noopener">GitHub — ahmedezzat72</a>
     <a href="#cadence">مراحل التذكير والمتابعة</a>
+    <a href="#v5">خطط السداد وتوقع 13 اسبوعا</a>
     <a href="#credit-check">فحص حد الائتمان قبل البيع</a>
     <a href="#forms">إضافة / تعديل</a>
   </div>
@@ -201,7 +203,7 @@ html[data-theme="dark"] input[type="date"],html[data-theme="dark"] input[type="m
   <a href="#promises">وعود السداد</a><a href="#tasks">مهام المتابعة</a><a href="#cadence">مراحل التذكير والمتابعة</a>
   <a href="#disputes">اعتراضات العملاء والخصومات</a><a href="#contacts">سجل التواصل</a>
   <a href="#credit-check">فحص الائتمان ودرجة المخاطر</a><a href="#forecast">المتوقع تحصيله</a>
-  <a href="#v4">كفاءة التحصيل والاولويات</a><a href="#analytics">متوسط أيام التحصيل وأداء المسؤولين</a><a href="#data">إغلاق الشهر وسجل الإجراءات</a><a href="#guide">دليل الاستخدام</a>
+  <a href="#v5">خطط السداد وتوقع 13 اسبوعا واللقطات</a><a href="#v4">كفاءة التحصيل والاولويات</a><a href="#analytics">متوسط أيام التحصيل وأداء المسؤولين</a><a href="#data">إغلاق الشهر وسجل الإجراءات</a><a href="#guide">دليل الاستخدام</a>
 </nav>
 
 <div class="mode-banner" id="mode-banner" role="status"></div>
@@ -263,7 +265,7 @@ html[data-theme="dark"] input[type="date"],html[data-theme="dark"] input[type="m
   <div class="table-scroll"><table><thead><tr>
     <th>العميل</th><th>المسؤول</th><th>مهلة السداد</th><th>حد الائتمان</th><th>رصيد مستحقات العميل</th><th>طلبات بلا فاتورة بعد</th>
     <th>إجمالي التعرض الائتماني</th><th>المتبقي من الحد</th><th>نسبة استخدام الحد</th><th>المبلغ المتأخر</th><th>فواتير غير مسددة</th>
-    <th>درجة المخاطر</th><th>حالة العميل</th><th>اقتراح إيقاف البيع الآجل</th><th>إجراءات</th>
+    <th>شريحة المتابعة</th><th>درجة المخاطر</th><th>حالة العميل</th><th>اقتراح إيقاف البيع الآجل</th><th>إجراءات</th>
   </tr></thead><tbody id="tb-customers"></tbody></table></div>
 </section>
 
@@ -272,7 +274,7 @@ html[data-theme="dark"] input[type="date"],html[data-theme="dark"] input[type="m
   <p class="sub">المبلغ المحصل هو مجموع مبالغ التحصيل الموزعة على الفاتورة. إذا سدد العميل جزءا فقط، يبقى باقي المبلغ ظاهرا حتى يتم سداده بالكامل.</p>
   <div class="table-scroll"><table><thead><tr>
     <th>الفاتورة</th><th>العميل</th><th>تاريخ الإصدار</th><th>تاريخ الاستحقاق</th><th>المبلغ</th><th>المحصل</th>
-    <th>الرصيد</th><th>أيام التأخير</th><th>فترة التأخير</th><th>الحالة</th><th>إجراءات</th>
+    <th>الرصيد</th><th>تاريخ الدفع المتوقع</th><th>أيام التأخير</th><th>فترة التأخير</th><th>الحالة</th><th>إجراءات</th>
   </tr></thead><tbody id="tb-invoices"></tbody></table></div>
 </section>
 
@@ -370,7 +372,7 @@ html[data-theme="dark"] input[type="date"],html[data-theme="dark"] input[type="m
   <div class="btns"><button type="button" id="btn-credit-check">افحص حد الائتمان</button></div>
   <div id="credit-check-out" role="status"></div>
   <h3 style="margin-top:18px">درجة مخاطر كل عميل وانتظامه في السداد</h3>
-  <div class="table-scroll"><table><thead><tr><th>العميل</th><th>المجموعة</th><th>إجمالي التعرض الائتماني</th><th>المتبقي من الحد</th><th>نسبة استخدام الحد</th><th>المبلغ المتأخر</th><th>أقصى تأخير بالأيام</th><th>وعود لم يتم الوفاء بها</th><th>اعتراضات مفتوحة</th><th>متوسط أيام التأخير في السداد</th><th>نسبة السداد في الموعد</th><th>درجة المخاطر</th><th>الإجراء المقترح</th></tr></thead>
+  <div class="table-scroll"><table><thead><tr><th>العميل</th><th>المجموعة</th><th>شريحة المتابعة</th><th>إجمالي التعرض الائتماني</th><th>المتبقي من الحد</th><th>نسبة استخدام الحد</th><th>المبلغ المتأخر</th><th>أقصى تأخير بالأيام</th><th>وعود لم يتم الوفاء بها</th><th>اعتراضات مفتوحة</th><th>متوسط أيام التأخير في السداد</th><th>نسبة السداد في الموعد</th><th>درجة المخاطر</th><th>الإجراء المقترح</th></tr></thead>
   <tbody id="tb-risk"></tbody></table></div>
 </section>
 
@@ -384,6 +386,26 @@ html[data-theme="dark"] input[type="date"],html[data-theme="dark"] input[type="m
 </section>
 
 
+<section class="card" id="v5">
+  <h2>خطط السداد بالاقساط وتوقع التحصيل 13 اسبوعا واللقطات الشهرية</h2>
+  <p class="sub">خطة السداد تربط مبلغا من فاتورة واحدة باقساط متساوية، والتحصيلات الموزعة على الفاتورة من تاريخ بداية الخطة تحسب مدفوعة لها بحد اقصى مبلغ الخطة. تاريخ الدفع المتوقع يكتبه المستخدم للفاتورة، وعند غيابه يحسب من تاريخ الاستحقاق مضافا اليه متوسط ايام التاخير الموجب في تحصيلات العميل السابقة. توقع 13 اسبوعا يعرض ارصدة الفواتير المفتوحة فقط بثلاثة سيناريوهات، ولا يضيف وعود السداد مرة اخرى حتى لا يحسب المبلغ مرتين. اللقطة تحفظ المستحقات والمتاخر وكفاءة التحصيل CEI في تاريخها للمقارنة، ولا تغير اي رصيد.</p>
+  <div id="v5-stats" class="checks" role="status"></div>
+  <h3 style="margin-top:18px">خطط السداد بالاقساط</h3>
+  <div class="table-scroll"><table><thead><tr><th>الخطة</th><th>الفاتورة والعميل</th><th>البداية</th><th>الاقساط</th><th>اجمالي الخطة</th><th>المدفوع</th><th>المتبقي</th><th>المستحق حتى التقييم</th><th>الفائت</th><th>القسط التالي</th><th>الحالة</th><th>المسؤول</th><th>اجراءات</th></tr></thead>
+  <tbody id="tb-plans"></tbody></table></div>
+  <h3 style="margin-top:18px">توقع ارصدة الفواتير المفتوحة 13 اسبوعا</h3>
+  <div class="table-scroll"><table><thead><tr><th>الفترة</th><th>من تاريخ</th><th>الى تاريخ</th><th>حسب الاستحقاق التعاقدي</th><th>حسب التاريخ المتوقع وسلوك العميل</th><th>سيناريو ضغط بتاخير اضافي 14 يوما</th></tr></thead>
+  <tbody id="tb-forecast13"></tbody></table></div>
+  <p class="sub" id="forecast13-note" role="status"></p>
+  <h3 style="margin-top:18px">شرائح متابعة العملاء</h3>
+  <div class="table-scroll"><table><thead><tr><th>الشريحة</th><th>عدد العملاء</th><th>المستحقات</th><th>المتاخر</th><th>الاجراء المقترح</th></tr></thead>
+  <tbody id="tb-segments"></tbody></table></div>
+  <h3 style="margin-top:18px">اللقطات الشهرية للمستحقات والمتاخر وكفاءة التحصيل</h3>
+  <div class="btns"><button type="button" class="small" id="btn-snapshot">التقاط لقطة عند تاريخ التقييم الحالي</button></div>
+  <div class="table-scroll"><table><thead><tr><th>اللقطة</th><th>التاريخ</th><th>المستحقات</th><th>تغير المستحقات</th><th>المتاخر</th><th>تغير المتاخر</th><th>CEI</th><th>تغير CEI</th><th>ملحوظة</th><th>اجراءات</th></tr></thead>
+  <tbody id="tb-snapshots"></tbody></table></div>
+</section>
+
 <section class="card" id="v4">
   <h2>كفاءة التحصيل وقائمة الاولويات وتركز المخاطر</h2>
   <p class="sub">مؤشر كفاءة التحصيل CEI يقيس ما تم تحصيله فعلا من المستحقات القابلة للتحصيل في الفترة، ومتوسط ايام التاخير ADD مرجح بالمبالغ المتاخرة. قائمة الاولويات ترتب العملاء بدرجة شفافة من المخاطر وطول التاخير والوعود التي لم يتم الوفاء بها، وهي اقتراح ترتيب عمل فقط. مسودة التذكير جاهزة للنسخ والمراجعة، والتطبيق لا يرسل اي شيء.</p>
@@ -393,7 +415,7 @@ html[data-theme="dark"] input[type="date"],html[data-theme="dark"] input[type="m
   </div>
   <div id="cei-out" class="checks" role="status"></div>
   <h3 style="margin-top:18px">قائمة اولويات التحصيل</h3>
-  <div class="table-scroll"><table><thead><tr><th>الترتيب</th><th>العميل</th><th>المسؤول</th><th>المستحقات</th><th>المتاخر</th><th>اقصى تاخير</th><th>المخاطر</th><th>درجة الاولوية</th><th>الاجراء التالي</th></tr></thead>
+  <div class="table-scroll"><table><thead><tr><th>الترتيب</th><th>العميل</th><th>المسؤول</th><th>شريحة المتابعة</th><th>المستحقات</th><th>المتاخر</th><th>اقصى تاخير</th><th>المخاطر</th><th>درجة الاولوية</th><th>الاجراء التالي</th></tr></thead>
   <tbody id="tb-worklist"></tbody></table></div>
   <h3 style="margin-top:18px">تركز المخاطر: اكبر العملاء والمجموعات</h3>
   <p class="sub" id="conc-note" role="status"></p>
@@ -450,7 +472,7 @@ html[data-theme="dark"] input[type="date"],html[data-theme="dark"] input[type="m
     <li>غير تاريخ التقييم فتتحدث فترات التأخير والحالات ومتوسط أيام التحصيل واقتراحات إيقاف البيع الآجل فورا. الاقتراح تنبيه فقط، ولا يوقف التطبيق البيع الآجل لأي عميل تلقائيا.</li>
     <li>إذا مر تاريخ وعد سداد قيد الانتظار، يصبح «تم الوفاء» تلقائيا إذا غطته تحصيلات العميل من تاريخ الوعد حتى تاريخ التقييم، وإلا يصبح «لم يتم الوفاء به». زر إنشاء مهام المتابعة ينشئ مهمة عالية الأولوية لكل وعد لم يتم الوفاء به وليست له مهمة.</li>
     <li>كشف حساب العميل يعرض لفترة تختارها: الرصيد الافتتاحي، والفواتير والتحصيلات، والرصيد بعد كل حركة، والرصيد الختامي. ويمكن طباعة الكشف وحده.</li>
-    <li>الاستيراد: يمكنك استيراد ملف Excel بصيغة xlsx أو xls أو ملف CSV. الصيغة الموحدة فيها عمود اسمه record_type يحدد نوع كل صف: customer للعميل، وinvoice للفاتورة، وallocation لمبلغ تحصيل موزع على فاتورة، وpromise لوعد سداد، وtask لمهمة، وdispute لاعتراض، وcontact لتواصل. تقبل العناوين بالعربية أو الإنجليزية، وتقبل التواريخ بصيغة يوم/شهر/سنة أو سنة-شهر-يوم أو خلية تاريخ حقيقية في Excel. تظهر معاينة أولا مع أخطاء مرقمة برقم الصف، وتتخطى الصفوف غير الصحيحة، ولا يضاف شيء قبل أن تؤكد. ملف الفواتير القديم بلا عمود record_type يعمل أيضا، وعمود paid فيه ينشئ مبلغ تحصيل موزعا على الفاتورة.</li>
+    <li>الاستيراد: يمكنك استيراد ملف Excel بصيغة xlsx أو xls أو ملف CSV. الصيغة الموحدة فيها عمود اسمه record_type يحدد نوع كل صف: customer للعميل، وinvoice للفاتورة، وallocation لمبلغ تحصيل موزع على فاتورة، وpromise لوعد سداد، وtask لمهمة، وdispute لاعتراض، وcontact لتواصل، وpayment_plan لخطة سداد، وsnapshot للقطة شهرية. تقبل العناوين بالعربية أو الإنجليزية، وتقبل التواريخ بصيغة يوم/شهر/سنة أو سنة-شهر-يوم أو خلية تاريخ حقيقية في Excel. تظهر معاينة أولا مع أخطاء مرقمة برقم الصف، وتتخطى الصفوف غير الصحيحة، ولا يضاف شيء قبل أن تؤكد. ملف الفواتير القديم بلا عمود record_type يعمل أيضا، وعمود paid فيه ينشئ مبلغ تحصيل موزعا على الفاتورة.</li>
     <li>التصدير: تقرير Excel منسق من أوراق عمل متعددة يعمل على جهازك دون أي مكتبات خارجية، وأول ورقة فيه اسمها «بيانات للاستيراد» وهي التي يستخدمها التطبيق إذا أعدت استيراد الملف. التواريخ في ملف Excel خلايا تاريخ حقيقية تظهر بصيغة يوم/شهر/سنة، والأرقام أرقام حقيقية لا نصوص. وملف CSV فيه كل السجلات ويمكن إعادة استيراده، وتواريخه بصيغة يوم/شهر/سنة. والنسخة الاحتياطية JSON لا تستعاد إلا بعد تحقق كامل يرفض الملفات الغريبة والمكررة وغير المرتبطة بعميل أو فاتورة موجودة.</li>
     <li>أغلق الشهر بعد مراجعته، فيمنع التطبيق تعديل فواتيره وتحصيلاته. إعادة فتح الشهر تحتاج إلى سبب مكتوب، ويسجل الإغلاق وإعادة الفتح في سجل الإجراءات.</li>
     <li>مراحل التذكير والمتابعة ترتب الفواتير غير المسددة حسب قرب الاستحقاق أو طول التأخير، وتتوقف متابعة الفاتورة مؤقتا عند وجود اعتراض مفتوح أو وعد سداد خلال 7 أيام أو تواصل حديث أو إيقاف تذكيرات العميل. زر إنشاء المهام ينشئ مهمة لكل فاتورة تحتاج إلى متابعة وليست لها مهمة. التطبيق لا يرسل بريدا ولا رسائل.</li>
@@ -459,6 +481,9 @@ html[data-theme="dark"] input[type="date"],html[data-theme="dark"] input[type="m
     <li>فحص حد الائتمان قبل البيع يجمع رصيد مستحقات العميل ومبلغ طلباته التي لم تصدر لها فواتير بعد وقيمة البيع المقترح، ويقارن المجموع بالحد، مع مراعاة التأخير والوعود التي لم يتم الوفاء بها والاعتراضات المفتوحة. النتيجة اقتراح فقط. درجة مخاطر العميل من صفر إلى 100، وتفاصيلها في جدول درجة المخاطر وانتظام السداد.</li>
     <li>المبالغ المتوقع تحصيلها في 4 أسابيع تحسب وعود السداد القادمة أولا، ثم باقي المستحق الذي لا يغطيه وعد، دون حساب أي مبلغ مرتين. المبالغ المتأخرة بلا وعد سداد كاف تظهر وحدها.</li>
     <li>الاصدار الرابع: مؤشر كفاءة التحصيل CEI لفترة تختارها ومتوسط ايام التاخير ADD، وقائمة اولويات مرتبة بدرجة شفافة، وتركز اكبر 5 عملاء والمجموعات، واتجاه شهري للصادر مقابل المحصل، ومسودة تذكير بثلاث نبرات جاهزة للنسخ والمراجعة. لا يرسل التطبيق اي رسالة، وبيانات الاصدارات السابقة ونسخها الاحتياطية تحدث مع بقاء كل سجلاتها.</li>
+    <li>الاصدار الخامس: خطة السداد تقسم مبلغا من فاتورة واحدة على اقساط كل 7 او 14 او 30 يوما، وباقي تقريب القسمة يوضع في القسط الاخير. المدفوع للخطة هو التحصيلات الموزعة على الفاتورة نفسها من تاريخ بداية الخطة حتى تاريخ التقييم وبحد اقصى مبلغ الخطة، فلا تنشئ الخطة رصيدا جديدا ولا تغير رصيد الفاتورة. اذا كانت الخطة نشطة وغير فائتة، تتوقف متابعة الفاتورة مؤقتا في مراحل التذكير مع ذكر السبب، واذا فات قسط تعود المتابعة.</li>
+    <li>تاريخ الدفع المتوقع للفاتورة اختياري. عند غيابه يستخدم التطبيق تاريخ الاستحقاق مضافا اليه متوسط ايام التاخير الموجب المرجح بالمبلغ في تحصيلات العميل السابقة، وعند غياب سجل تاخير يستخدم تاريخ الاستحقاق نفسه. توقع 13 اسبوعا يوزع ارصدة الفواتير المفتوحة فقط: ما تاريخه عند التقييم او قبله يظهر في سطر حالي منفصل، وما بعد الاسبوع الثالث عشر يظهر بعده، وبذلك يساوي مجموع كل سيناريو رصيد المستحقات. سيناريو الضغط يضيف 14 يوما للفواتير المتاخرة او عملاء شريحة عالي المخاطر او درجة D او E. وعود السداد لا تضاف هنا لانها جزء من ارصدة الفواتير نفسها، وتوقع 4 اسابيع السابق ما زال يعرض الوعود منفصلة.</li>
+    <li>شريحة متابعة العميل اختيار يدوي: منتظم او يحتاج متابعة او عالي المخاطر او جديد، وتستخدم لترتيب العمل واقتراح نبرة المسودة وسيناريو الضغط، ولا تغير حد الائتمان او حالة العميل تلقائيا. زر اللقطة يحسب المستحقات والمتاخر عند تاريخ التقييم وكفاءة تحصيل الشهر حتى ذلك التاريخ، ثم تقارن كل لقطة بالسابقة. اللقطة سجل تاريخي للمتابعة فقط.</li>
     <li>يحفظ اختيار الوضع الليلي في هذا المتصفح. يقبل الاستيراد الاعتراضات وسجل التواصل وحقول مجموعة العميل والطلبات بلا فاتورة والتذكير. بيانات الإصدارين الأول والثاني ونسخهما الاحتياطية يتم تحديثها مع بقاء كل سجلاتها.</li>
     <li>مسح كل البيانات يحتاج إلى تأكيدين وكتابة كلمة «مسح». خذ نسخة احتياطية JSON أولا إذا كنت تحتاج إلى بياناتك، فالبيانات محفوظة في متصفحك فقط، فلا تعتمد عليها وحدها نسخة وحيدة.</li>
   </ol>
@@ -479,6 +504,7 @@ html[data-theme="dark"] input[type="date"],html[data-theme="dark"] input[type="m
       <div><label>المجموعة</label><input name="group" placeholder="تجزئة / توزيع"></div>
       <div><label>مبلغ طلبات لم تصدر لها فواتير بعد</label><input name="pendingExposure" type="number" min="0" step="any" value="0"></div>
       <div><label>تذكيرات المتابعة</label><select name="reminders"><option>مفعلة</option><option>موقوفة</option></select></div>
+      <div><label>شريحة المتابعة</label><select name="segment"><option>منتظم</option><option selected>يحتاج متابعة</option><option>عالي المخاطر</option><option>جديد</option></select></div>
     </div><div class="btns"><button type="submit">حفظ العميل</button></div></form>
 
     <form class="card" id="form-invoice"><h3>فاتورة عميل</h3><div class="fgrid">
@@ -487,7 +513,9 @@ html[data-theme="dark"] input[type="date"],html[data-theme="dark"] input[type="m
       <div><label>تاريخ الإصدار</label><input name="issue" type="date" required></div>
       <div><label>تاريخ الاستحقاق</label><input name="due" type="date" required></div>
       <div><label>المبلغ</label><input name="amount" type="number" min="0" step="any" required></div>
-    </div><div class="btns"><button type="submit">حفظ الفاتورة</button></div></form>
+      <div><label>تاريخ الدفع المتوقع (اختياري)</label><input name="expectedDate" type="date"></div>
+    </div><div class="btns"><button type="submit">حفظ الفاتورة</button></div>
+    <p class="sub">اترك تاريخ الدفع المتوقع فارغا ليحسبه التطبيق من سلوك سداد العميل السابق.</p></form>
 
     <form class="card" id="form-allocation"><h3>مبلغ تحصيل موزع على فاتورة</h3><div class="fgrid">
       <div><label>رقم التحصيل</label><input name="receipt" required placeholder="RCP-516"></div>
@@ -541,6 +569,29 @@ html[data-theme="dark"] input[type="date"],html[data-theme="dark"] input[type="m
       <div class="wide"><label>النتيجة</label><input name="outcome" required></div>
       <div><label>المتابعة التالية</label><input name="nextDate" type="date"></div>
     </div><div class="btns"><button type="submit">حفظ التواصل</button></div></form>
+
+    <form class="card" id="form-plan"><h3>خطة سداد بالاقساط</h3><div class="fgrid">
+      <div><label>كود الخطة</label><input name="id" required placeholder="PP-004"></div>
+      <div><label>الفاتورة</label><select name="invoice" required></select></div>
+      <div><label>تاريخ بداية الخطة</label><input name="startDate" type="date" required></div>
+      <div><label>مبلغ الخطة الكلي</label><input name="amount" type="number" min="0" step="any" required></div>
+      <div><label>عدد الاقساط</label><input name="installments" type="number" min="1" max="60" step="1" required></div>
+      <div><label>تكرار القسط</label><select name="intervalDays"><option value="7">كل 7 ايام</option><option value="14" selected>كل 14 يوما</option><option value="30">كل 30 يوما</option></select></div>
+      <div><label>الحالة</label><select name="status"><option>نشطة</option><option>مكتملة</option><option>ملغاة</option></select></div>
+      <div><label>المسؤول</label><input name="owner" required></div>
+      <div class="wide"><label>ملحوظة</label><input name="note"></div>
+    </div><div class="btns"><button type="submit">حفظ خطة السداد</button></div>
+    <p class="sub">الخطة متابعة لجزء من رصيد الفاتورة، ولا تنشئ فاتورة او رصيدا جديدا.</p></form>
+
+    <form class="card" id="form-snapshot"><h3>لقطة شهرية يدوية</h3><div class="fgrid">
+      <div><label>كود اللقطة</label><input name="id" required placeholder="SNAP-2026-12"></div>
+      <div><label>تاريخ اللقطة</label><input name="date" type="date" required></div>
+      <div><label>المستحقات</label><input name="ar" type="number" min="0" step="any" required></div>
+      <div><label>المتاخر</label><input name="overdue" type="number" min="0" step="any" required></div>
+      <div><label>CEI بالنسبة المئوية</label><input name="ceiPercent" type="number" min="0" max="200" step="any" required></div>
+      <div class="wide"><label>ملحوظة</label><input name="note"></div>
+    </div><div class="btns"><button type="submit">حفظ اللقطة</button></div>
+    <p class="sub">يمكنك ايضا استخدام زر التقاط لقطة في قسم الاصدار الخامس لحساب القيم تلقائيا عند تاريخ التقييم.</p></form>
   </div>
 </section>
 
@@ -558,6 +609,8 @@ const BUCKETS = ["لم يحن موعد سداده","متأخر من 1 إلى 30 
 const DISPUTE_REASONS = ["فرق سعر","نقص كمية","تلف","خصم ترويجي","خصم سداد مبكر","رسوم نقل","مستند ناقص","سبب آخر موثق"];
 const DISPUTE_STATUSES = ["مفتوح","صحيح لصالح العميل","غير صحيح قيد الاسترداد","تم الاسترداد","مشطوب","مغلق"];
 const CONTACT_CHANNELS = ["مكالمة","بريد إلكتروني","زيارة","اجتماع","رسالة"];
+const SEGMENTS = ["منتظم","يحتاج متابعة","عالي المخاطر","جديد"];
+const PLAN_STATUSES = ["نشطة","مكتملة","ملغاة"];
 const clone = o => JSON.parse(JSON.stringify(o));
 const num = v => Number(v) || 0;
 function fmtDateDMY(v){
@@ -575,29 +628,35 @@ function validDate(v){
 }
 function daysBetween(a,b){ return Math.round((new Date(b+"T00:00:00Z")-new Date(a+"T00:00:00Z"))/86400000); }
 function emptyState(asOf){
-  return {version:4, mode:"empty", asOf: asOf || new Date().toISOString().slice(0,10),
+  return {version:5, mode:"empty", asOf: asOf || new Date().toISOString().slice(0,10),
     customers:[], invoices:[], allocations:[], promises:[], tasks:[],
-    disputes:[], contacts:[],
+    disputes:[], contacts:[], paymentPlans:[], snapshots:[],
     lockedMonths:[], auditLog:[], holdThresholdDays:60};
 }
 function migrateState(s){
   if(!s || typeof s !== "object") return null;
   if(!Array.isArray(s.customers) || !Array.isArray(s.invoices)) return null;
   const out = clone(s);
-  ["allocations","promises","tasks","disputes","contacts","lockedMonths","auditLog"].forEach(k=>{
+  ["allocations","promises","tasks","disputes","contacts","paymentPlans","snapshots","lockedMonths","auditLog"].forEach(k=>{
     if(!Array.isArray(out[k])) out[k] = [];
   });
   /* v1/v2 customers gain v3 credit fields without losing any record */
-  out.customers = out.customers.map(c=>({group:"", pendingExposure:0, reminders:"مفعلة", ...c,
+  out.customers = out.customers.map(c=>({group:"", pendingExposure:0, reminders:"مفعلة", segment:"يحتاج متابعة", ...c,
     pendingExposure:Number(c.pendingExposure)||0,
-    reminders:["مفعلة","موقوفة"].includes(c.reminders)?c.reminders:"مفعلة"}));
+    reminders:["مفعلة","موقوفة"].includes(c.reminders)?c.reminders:"مفعلة",
+    segment:SEGMENTS.includes(c.segment)?c.segment:"يحتاج متابعة"}));
+  out.invoices = out.invoices.map(i=>({expectedDate:"", ...i,
+    expectedDate:validDate(i.expectedDate)?i.expectedDate:""}));
+  out.paymentPlans = out.paymentPlans.map(x=>({status:"نشطة", note:"", ...x,
+    installments:Number(x.installments), intervalDays:Number(x.intervalDays), amount:Number(x.amount)}));
+  out.snapshots = out.snapshots.map(x=>({note:"", ...x, ar:Number(x.ar), overdue:Number(x.overdue), cei:Number(x.cei)}));
   if(!validDate(out.asOf)) out.asOf = new Date().toISOString().slice(0,10);
   if(!(Number(out.holdThresholdDays) > 0)) out.holdThresholdDays = 60;
   if(!out.mode) out.mode = (out.customers.length || out.invoices.length) ? "migrated" : "empty";
   const creditMap={"محجوب":"موقوف البيع الآجل","مراقبة":"تحت المتابعة"};
   out.customers.forEach(c=>{ if(creditMap[c.creditStatus]) c.creditStatus=creditMap[c.creditStatus]; });
   out.promises.forEach(p=>{ if(p.status==="منكسر") p.status="لم يتم الوفاء به"; });
-  out.version = 4;
+  out.version = 5;
   return out;
 }
 const isLockedIn = (st,date) => (st.lockedMonths||[]).includes(String(date||"").slice(0,7));
@@ -613,6 +672,7 @@ function validateCustomer(c, st, selfCode){
   if(!["نشط","تحت المتابعة","موقوف البيع الآجل"].includes(c.creditStatus)) e.push("حالة العميل غير معروفة: "+c.creditStatus);
   if(c.pendingExposure!==undefined && !(Number(c.pendingExposure) >= 0)) e.push("مبلغ الطلبات التي لم تصدر لها فواتير لا يجوز أن يكون سالبا");
   if(c.reminders!==undefined && !["مفعلة","موقوفة"].includes(c.reminders)) e.push("حالة التذكير يجب أن تكون: مفعلة أو موقوفة");
+  if(c.segment!==undefined && !SEGMENTS.includes(c.segment)) e.push("شريحة متابعة العميل غير معروفة: "+c.segment);
   return e;
 }
 function validateInvoice(inv, st, selfId){
@@ -623,6 +683,8 @@ function validateInvoice(inv, st, selfId){
   if(!validDate(inv.issue)) e.push("تاريخ الإصدار غير صحيح. اكتبه يوم/شهر/سنة، مثال: 01/12/2026");
   if(!validDate(inv.due)) e.push("تاريخ الاستحقاق غير صحيح. اكتبه يوم/شهر/سنة، مثال: 31/12/2026");
   if(validDate(inv.issue) && validDate(inv.due) && inv.due < inv.issue) e.push("تاريخ الاستحقاق قبل تاريخ الإصدار");
+  if(inv.expectedDate && !validDate(inv.expectedDate)) e.push("تاريخ الدفع المتوقع غير صحيح. اكتبه يوم/شهر/سنة، مثال: 15/01/2027");
+  if(inv.expectedDate && validDate(inv.expectedDate) && validDate(inv.issue) && inv.expectedDate < inv.issue) e.push("تاريخ الدفع المتوقع قبل تاريخ الإصدار");
   if(!(Number(inv.amount) > 0)) e.push("مبلغ الفاتورة يجب أن يكون أكبر من صفر");
   if(validDate(inv.issue) && isLockedIn(st,inv.issue)) e.push("شهر الإصدار "+fmtDateDMY(inv.issue.slice(0,7))+" مغلق، فلا يمكن تعديل فواتيره");
   const allocs = st.allocations.filter(a=>a.invoice===inv.id);
@@ -703,6 +765,35 @@ function validateContact(x, st, selfId){
   if(!String(x.owner||"").trim()) e.push("مسؤول التواصل مطلوب");
   return e;
 }
+
+function validatePaymentPlan(x, st, selfId){
+  const e = [];
+  if(!String(x.id||"").trim()) e.push("كود خطة السداد مطلوب");
+  if(selfId === undefined && (st.paymentPlans||[]).some(p=>p.id===x.id)) e.push("كود خطة السداد مكرر: "+x.id);
+  const inv = st.invoices.find(i=>i.id===x.invoice);
+  if(!inv) e.push("فاتورة خطة السداد غير معروفة: "+x.invoice);
+  else if(x.customer && x.customer !== inv.customer) e.push("عميل خطة السداد لا يطابق عميل الفاتورة");
+  if(!validDate(x.startDate)) e.push("تاريخ بداية خطة السداد غير صحيح. اكتبه يوم/شهر/سنة، مثال: 01/12/2026");
+  if(!(Number(x.amount) > 0)) e.push("مبلغ خطة السداد يجب أن يكون أكبر من صفر");
+  if(inv && Number(x.amount) > Number(inv.amount) + 0.005) e.push("مبلغ خطة السداد أكبر من مبلغ الفاتورة");
+  if(!Number.isInteger(Number(x.installments)) || Number(x.installments)<1 || Number(x.installments)>60)
+    e.push("عدد أقساط خطة السداد يجب أن يكون عددا صحيحا من 1 إلى 60");
+  if(![7,14,30].includes(Number(x.intervalDays))) e.push("تكرار قسط خطة السداد يجب أن يكون كل 7 أو 14 أو 30 يوما");
+  if(!PLAN_STATUSES.includes(x.status)) e.push("حالة خطة السداد غير معروفة: "+x.status);
+  if(!String(x.owner||"").trim()) e.push("مسؤول متابعة خطة السداد مطلوب");
+  return e;
+}
+function validateSnapshot(x, st, selfId){
+  const e = [];
+  if(!String(x.id||"").trim()) e.push("كود اللقطة مطلوب");
+  if(selfId === undefined && (st.snapshots||[]).some(p=>p.id===x.id)) e.push("كود اللقطة مكرر: "+x.id);
+  if(!validDate(x.date)) e.push("تاريخ اللقطة غير صحيح. اكتبه يوم/شهر/سنة، مثال: 31/12/2026");
+  if(!(Number(x.ar) >= 0)) e.push("مستحقات اللقطة لا يجوز أن تكون سالبة");
+  if(!(Number(x.overdue) >= 0)) e.push("متأخر اللقطة لا يجوز أن يكون سالبا");
+  if(Number(x.overdue) > Number(x.ar) + 0.005) e.push("متأخر اللقطة أكبر من مستحقاتها");
+  if(!(Number(x.cei) >= 0 && Number(x.cei) <= 2)) e.push("كفاءة تحصيل اللقطة CEI يجب أن تكون من صفر إلى 200%");
+  return e;
+}
 function validateState(st){
   const errors = [];
   const dup = (list,key,label)=>{
@@ -713,6 +804,7 @@ function validateState(st){
   dup(st.customers,"code","عميل"); dup(st.invoices,"id","فاتورة");
   dup(st.promises,"id","وعد"); dup(st.tasks,"id","مهمة");
   dup(st.disputes||[],"id","اعتراض"); dup(st.contacts||[],"id","تواصل");
+  dup(st.paymentPlans||[],"id","خطة سداد"); dup(st.snapshots||[],"id","لقطة");
   (st.lockedMonths||[]).forEach(m=>{ if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(m)) errors.push("شهر مغلق بصيغة غير صحيحة: "+m); });
   /* validate records against a lock-free copy: locked months in a backup are
      legitimate history, not a reason to reject the whole restore. */
@@ -730,6 +822,8 @@ function validateState(st){
   st.tasks.forEach(t=>validateTask(t,open,t.id).forEach(m=>errors.push("مهمة "+t.id+": "+m)));
   (st.disputes||[]).forEach(x=>validateDispute(x,open,x.id).forEach(m=>errors.push("اعتراض "+x.id+": "+m)));
   (st.contacts||[]).forEach(x=>validateContact(x,open,x.id).forEach(m=>errors.push("تواصل "+x.id+": "+m)));
+  (st.paymentPlans||[]).forEach(x=>validatePaymentPlan(x,open,x.id).forEach(m=>errors.push("خطة سداد "+x.id+": "+m)));
+  (st.snapshots||[]).forEach(x=>validateSnapshot(x,open,x.id).forEach(m=>errors.push("لقطة "+x.id+": "+m)));
   return errors;
 }
 /* Promise auto status: manual kept/broken stand. A pending promise past its
@@ -763,6 +857,11 @@ function deriveState(st){
   const paid = {}, custAR = {}, custOver = {}, custOpen = {}, custInv = {}, custRec = {}, custMaxOver = {};
   st.allocations.forEach(a=>{ paid[a.invoice]=(paid[a.invoice]||0)+num(a.amount);
     custRec[a.customer]=(custRec[a.customer]||0)+num(a.amount); });
+  const behavior = {};
+  st.allocations.forEach(a=>{ const iv=st.invoices.find(i=>i.id===a.invoice); if(!iv) return;
+    const late=daysBetween(iv.due,a.date); const b=behavior[a.customer]||(behavior[a.customer]={weighted:0,amount:0,count:0});
+    if(late>0){ b.weighted += late*num(a.amount); b.amount += num(a.amount); b.count++; } });
+  Object.values(behavior).forEach(b=>b.days=b.amount>0?b.weighted/b.amount:0);
   const inv = st.invoices.map(i=>{
     const p = paid[i.id]||0, bal = num(i.amount)-p;
     const overdueDays = bal>0 ? Math.max(0,daysBetween(i.due,st.asOf)) : 0;
@@ -774,7 +873,13 @@ function deriveState(st){
     if(bal>0){ custOpen[i.customer]=(custOpen[i.customer]||0)+1;
       custMaxOver[i.customer]=Math.max(custMaxOver[i.customer]||0,overdueDays);
       if(overdueDays>0) custOver[i.customer]=(custOver[i.customer]||0)+bal; }
-    return {...i, paid:p, balance:bal, overdueDays, bucket, status};
+    const behaviorDays = behavior[i.customer] ? behavior[i.customer].days : 0;
+    const expectedDate = validDate(i.expectedDate) ? i.expectedDate
+      : behaviorDays>0 ? addDays(i.due,Math.round(behaviorDays)) : i.due;
+    const expectedSource = validDate(i.expectedDate) ? "تاريخ متوقع مدخل يدويا"
+      : behaviorDays>0 ? "سلوك العميل: الاستحقاق + "+Math.round(behaviorDays)+" يوما" : "تاريخ الاستحقاق";
+    return {...i, paid:p, balance:bal, overdueDays, bucket, status,
+      behaviorDays, expectedDate, expectedSource};
   });
   const invoiced = inv.reduce((s,i)=>s+num(i.amount),0);
   const receipts = st.allocations.reduce((s,a)=>s+num(a.amount),0);
@@ -840,11 +945,62 @@ function deriveState(st){
       brokenPromises:brokenC, keptPromises:keptC,
       openDisputes:openDisp.length, openDisputeAmount:openDisp.reduce((s,x)=>s+num(x.amount),0),
       avgDaysLate: collectedC>0 ? lateWeighted/collectedC : 0,
+      behaviorLateDays: behavior[c.code] ? behavior[c.code].days : 0,
+      behaviorLateCount: behavior[c.code] ? behavior[c.code].count : 0,
       onTimeRate: collectedC>0 ? onTimeAmt/collectedC : 0,
       overdueShare, riskScore:risk, riskGrade:grade, riskAction,
       dso: invC>0 ? arC/invC*days : 0, periodDays:days,
       suggestHold: c.creditStatus!=="موقوف البيع الآجل" && reasons.length>0, suggestReasons:reasons};
   });
+
+  const paymentPlans = (st.paymentPlans||[]).map(x=>{
+    const invoice = invById[x.invoice];
+    const count = Math.max(1,Math.min(60,Math.round(Number(x.installments)||1)));
+    const interval = [7,14,30].includes(Number(x.intervalDays)) ? Number(x.intervalDays) : 14;
+    const total = Math.round(num(x.amount)*100)/100;
+    const base = Math.round((total/count)*100)/100;
+    const schedule = Array.from({length:count},(_,idx)=>({
+      no:idx+1, date:addDays(x.startDate,idx*interval),
+      amount:idx<count-1 ? base : Math.round((total-base*(count-1))*100)/100}));
+    let cumulative=0; schedule.forEach(r=>{ cumulative=Math.round((cumulative+r.amount)*100)/100; r.cumulative=cumulative; });
+    const paidRaw = st.allocations.filter(a=>a.invoice===x.invoice && a.date>=x.startDate && a.date<=st.asOf)
+      .reduce((sum,a)=>sum+num(a.amount),0);
+    const paidPlan = Math.min(total,Math.round(paidRaw*100)/100);
+    schedule.forEach(r=>{ const before=r.cumulative-r.amount;
+      r.paid=Math.max(0,Math.min(r.amount,Math.round((paidPlan-before)*100)/100));
+      r.remaining=Math.round((r.amount-r.paid)*100)/100;
+      r.state=r.remaining<=0.005?"مدفوع":r.date<=st.asOf?"فائت":"قادم"; });
+    const dueToDate = schedule.filter(r=>r.date<=st.asOf).reduce((sum,r)=>sum+r.amount,0);
+    const missed = x.status==="نشطة" ? Math.max(0,Math.round((dueToDate-paidPlan)*100)/100) : 0;
+    const next = schedule.find(r=>r.date>st.asOf && r.remaining>0.005) || null;
+    const derivedStatus = x.status==="ملغاة" ? "ملغاة"
+      : paidPlan>=total-0.005 || x.status==="مكتملة" ? "مكتملة"
+      : missed>0.005 ? "نشطة وبها قسط فائت" : "نشطة وغير فائتة";
+    return {...x, customer:invoice?invoice.customer:x.customer, installments:count, intervalDays:interval,
+      amount:total, schedule, paid:paidPlan, remaining:Math.max(0,Math.round((total-paidPlan)*100)/100),
+      dueToDate:Math.round(dueToDate*100)/100, missed, nextDate:next?next.date:"", nextAmount:next?next.amount:0,
+      derivedStatus};
+  }).sort((a,b)=>b.missed-a.missed || a.startDate.localeCompare(b.startDate));
+  const planStats = {
+    active:paymentPlans.filter(x=>x.status==="نشطة").length,
+    total:paymentPlans.filter(x=>x.status==="نشطة").reduce((sum,x)=>sum+x.amount,0),
+    paid:paymentPlans.filter(x=>x.status==="نشطة").reduce((sum,x)=>sum+x.paid,0),
+    remaining:paymentPlans.filter(x=>x.status==="نشطة").reduce((sum,x)=>sum+x.remaining,0),
+    missed:paymentPlans.filter(x=>x.status==="نشطة").reduce((sum,x)=>sum+x.missed,0),
+    missedCount:paymentPlans.filter(x=>x.missed>0.005).length};
+  const snapshots = [...(st.snapshots||[])].sort((a,b)=>a.date.localeCompare(b.date)).map((x,idx,arr)=>{
+    const prev=idx?arr[idx-1]:null;
+    return {...x, arDelta:prev?Math.round((num(x.ar)-num(prev.ar))*100)/100:0,
+      overdueDelta:prev?Math.round((num(x.overdue)-num(prev.overdue))*100)/100:0,
+      ceiDelta:prev?num(x.cei)-num(prev.cei):0};
+  });
+  const segmentActions = {"منتظم":"تذكير ودي قبل الاستحقاق ومتابعة عادية",
+    "يحتاج متابعة":"مكالمة وكشف حساب وطلب موعد سداد محدد",
+    "عالي المخاطر":"تصعيد ومراجعة حد الائتمان وطلب جدول سداد مكتوب",
+    "جديد":"تاكيد بيانات السداد وموعد اول دفعة عن قرب"};
+  const segments = SEGMENTS.map(segment=>{ const mine=cust.filter(c=>c.segment===segment);
+    return {segment, customers:mine.length, ar:mine.reduce((sum,c)=>sum+c.ar,0),
+      overdue:mine.reduce((sum,c)=>sum+c.overdue,0), action:segmentActions[segment]}; });
   const kept = promises.filter(p=>p.auto.status==="تم الوفاء").length;
   const broken = promises.filter(p=>p.auto.status==="لم يتم الوفاء به").length;
   const collectors = [...new Set(st.customers.map(c=>c.collector).filter(Boolean))].map(name=>{
@@ -876,6 +1032,8 @@ function deriveState(st){
     const reasons = [];
     if(c.reminders === "موقوفة") reasons.push("تذكيرات المتابعة موقوفة لهذا العميل");
     if(disputes.some(x=>x.invoice===i.id && x.open)) reasons.push("اعتراض مفتوح على الفاتورة");
+    const currentPlan = paymentPlans.find(x=>x.invoice===i.id && x.status==="نشطة" && x.missed<=0.005 && x.remaining>0.005);
+    if(currentPlan) reasons.push("خطة سداد نشطة وغير فائتة "+currentPlan.id);
     const nearPromise = promises.find(p=>p.customer===i.customer && p.auto.status==="قيد الانتظار"
       && daysBetween(st.asOf,p.date) >= 0 && daysBetween(st.asOf,p.date) <= 7);
     if(nearPromise) reasons.push("يوجد وعد سداد قادم "+nearPromise.id+" بتاريخ "+fmtDateDMY(nearPromise.date));
@@ -919,6 +1077,31 @@ function deriveState(st){
       .reduce((s,i)=>s+i.balance,0)
       - Math.min(overdue, promises.filter(p=>p.auto.status==="قيد الانتظار")
         .reduce((s,p)=>s+num(p.amount),0))};
+
+  const forecast13Weeks = Array.from({length:13},(_,w)=>({week:w+1,
+    from:addDays(st.asOf,w*7+(w?1:1)), to:addDays(st.asOf,(w+1)*7),
+    contractual:0, expected:0, stress:0}));
+  /* Week 1 is the next 7 days after as-of; amounts dated as-of or earlier
+     stay in the current line so every scenario reconciles to AR. */
+  forecast13Weeks.forEach((w,idx)=>{ w.from=addDays(st.asOf,idx*7+1); w.to=addDays(st.asOf,(idx+1)*7); });
+  const forecast13 = {weeks:forecast13Weeks,
+    current:{contractual:0,expected:0,stress:0}, after:{contractual:0,expected:0,stress:0},
+    totals:{contractual:0,expected:0,stress:0}};
+  inv.filter(i=>i.balance>0.005).forEach(i=>{
+    const c=custByCode[i.customer]||{};
+    const dates={contractual:i.due, expected:i.expectedDate,
+      stress:(i.overdueDays>0 || c.segment==="عالي المخاطر" || ["D","E"].includes(c.riskGrade))
+        ? addDays(i.expectedDate,14) : i.expectedDate};
+    Object.keys(dates).forEach(key=>{
+      const date=dates[key]; forecast13.totals[key]+=i.balance;
+      if(date<=st.asOf) forecast13.current[key]+=i.balance;
+      else if(date>addDays(st.asOf,91)) forecast13.after[key]+=i.balance;
+      else forecast13Weeks[Math.min(12,Math.floor((daysBetween(st.asOf,date)-1)/7))][key]+=i.balance;
+    });
+  });
+  forecast13.checks = Object.keys(forecast13.totals).map(key=>
+    forecast13.current[key]+forecast13.after[key]
+    +forecast13Weeks.reduce((sum,w)=>sum+w[key],0)-ar);
   const openDispAll = disputes.filter(x=>x.open);
   const recovered = disputes.filter(x=>x.status==="تم الاسترداد").reduce((s,x)=>s+num(x.amount),0);
   const writtenOff = disputes.filter(x=>x.status==="مشطوب").reduce((s,x)=>s+num(x.amount),0);
@@ -940,7 +1123,8 @@ function deriveState(st){
       totalAmount:disputes.filter(x=>x.reason===reason).reduce((s,x)=>s+num(x.amount),0)}))
       .filter(r=>r.count>0).sort((a,b)=>b.openAmount-a.openAmount)};
   const _partial={cust,ar,overdue};
-  return {inv, cust, promises, collectors, disputes, contacts, cadence, forecast, disputeStats,
+  return {inv, cust, promises, collectors, disputes, contacts, cadence, forecast, forecast13,
+    paymentPlans, planStats, snapshots, segments, disputeStats,
     concentration:concentration(_partial), worklist:priorityWorklist(_partial), trend:monthlyTrend(st),
     invoiced, receipts, ar, overdue, aging, periodDays,
     dso: invoiced>0 ? ar/invoiced*periodDays : 0,
@@ -978,6 +1162,12 @@ function periodMetrics(st, from, to){
     ending:Math.round(ending*100)/100,endingCurrent:Math.round(endingCurrent*100)/100,
     cei, add, check: Math.round((opening+sales-collections-ending)*100)/100};
 }
+function makeSnapshot(st, id, date, note){
+  const d = deriveState({...clone(st), asOf:date});
+  const pm = periodMetrics(st, date.slice(0,8)+"01", date);
+  return {id, date, ar:Math.round(d.ar*100)/100, overdue:Math.round(d.overdue*100)/100,
+    cei:Math.round(pm.cei*10000)/10000, note:note||""};
+}
 function monthlyTrend(st){
   const months=[...new Set([...st.invoices.map(i=>i.issue.slice(0,7)),
     ...st.allocations.map(a=>a.date.slice(0,7))])].sort();
@@ -1007,12 +1197,13 @@ function priorityWorklist(d){
     const score=Math.round(Math.min(100, c.riskScore*0.45
       + Math.min(25,c.maxOverdueDays/4) + Math.min(15,c.brokenPromises*5)
       + (c.overdue>0?10:0) + Math.min(5,c.openDisputes*2)));
-    const action=c.maxOverdueDays>60?"تصعيد ومراجعة إيقاف البيع الآجل قبل أي بيع جديد"
+    const action=c.segment==="عالي المخاطر"?"تصعيد ومراجعة حد الائتمان وطلب جدول سداد مكتوب"
+      : c.maxOverdueDays>60?"تصعيد ومراجعة إيقاف البيع الآجل قبل أي بيع جديد"
       : c.brokenPromises>0?"اتصال اليوم وطلب موعد سداد مكتوب بعد وعد لم يتم الوفاء به"
       : c.openDisputes>0?"حسم الاعتراض المفتوح او تحديد موعد بت واضح"
       : c.overdue>0?"مكالمة متابعة وكشف حساب وطلب وعد سداد محدد"
       : "تاكيد موعد السداد قبل الاستحقاق";
-    return {code:c.code,name:c.name,collector:c.collector,ar:c.ar,overdue:c.overdue,
+    return {code:c.code,name:c.name,collector:c.collector,segment:c.segment||"يحتاج متابعة",ar:c.ar,overdue:c.overdue,
       maxOverdueDays:c.maxOverdueDays,riskGrade:c.riskGrade,score,action};
   }).sort((a,b)=>b.score-a.score||b.overdue-a.overdue);
 }
@@ -1056,6 +1247,10 @@ function creditCheck(st, customerCode, proposed){
     reasons.push("أقصى تأخير حالي "+c.maxOverdueDays+" يوما"); }
   if(c.brokenPromises > 0){ if(decision==="يمكن البيع ضمن الحد") decision = "مراجعة أولا";
     reasons.push("وعود لم يتم الوفاء بها: "+c.brokenPromises); }
+  if(c.segment==="عالي المخاطر"){ if(decision==="يمكن البيع ضمن الحد") decision = "مراجعة أولا";
+    reasons.push("شريحة متابعة العميل: عالي المخاطر"); }
+  if(c.segment==="جديد"){ if(decision==="يمكن البيع ضمن الحد") decision = "مراجعة أولا";
+    reasons.push("عميل جديد في شريحة المتابعة، فراجع اول بيع آجل عن قرب"); }
   if(c.openDisputes > 0){ if(decision==="يمكن البيع ضمن الحد") decision = "مراجعة أولا";
     reasons.push("اعتراضات مفتوحة: "+c.openDisputes+" بمبلغ "+c.openDisputeAmount); }
   if(utilAfter > 0.9 && decision==="يمكن البيع ضمن الحد"){ decision = "مراجعة أولا";
@@ -1153,7 +1348,15 @@ const ALIASES = {
   evidence:["evidence","evidence ref","مرجع الدليل","الدليل"],
   channel:["channel","وسيلة التواصل","القناة"],
   outcome:["outcome","نتيجة التواصل","النتيجة"],
-  next_date:["next date","تاريخ المتابعة التالية","المتابعة التالية"]
+  next_date:["next date","تاريخ المتابعة التالية","المتابعة التالية"],
+  segment:["segment","customer segment","follow up segment","شريحة المتابعة","شريحة العميل","الشريحة"],
+  expected_date:["expected date","expected payment date","تاريخ الدفع المتوقع","المتوقع سداده","تاريخ السداد المتوقع"],
+  start_date:["start date","plan start","تاريخ بداية الخطة","بداية الخطة","تاريخ البداية"],
+  installments:["installments","installment count","عدد الاقساط","عدد الأقساط","الاقساط"],
+  interval_days:["interval days","interval","تكرار القسط بالأيام","تكرار القسط","كل كم يوم"],
+  ar:["ar","receivables","المستحقات","رصيد المستحقات"],
+  overdue:["overdue","overdue amount","المتاخر","المبلغ المتاخر"],
+  cei:["cei","collection effectiveness","كفاءة التحصيل"]
 };
 function parseAmountAr(v){
   if(v==null || String(v).trim()==="") return null;
@@ -1213,7 +1416,10 @@ const KIND_MAP = {customer:"customer",عميل:"customer",invoice:"invoice",فا
   allocation:"allocation",receipt:"allocation",تحصيل:"allocation",توزيع:"allocation",
   promise:"promise",وعد:"promise",task:"task",مهمه:"task",
   dispute:"dispute",نزاع:"dispute",اعتراض:"dispute",خصم:"dispute",
-  contact:"contact",تواصل:"contact",مكالمه:"contact"};
+  contact:"contact",تواصل:"contact",مكالمه:"contact",
+  payment_plan:"payment_plan","payment plan":"payment_plan",plan:"payment_plan",
+  "خطه سداد":"payment_plan","خطة سداد":"payment_plan",اقساط:"payment_plan",
+  snapshot:"snapshot","لقطه":"snapshot","لقطة":"snapshot"};
 function importPreview(rows, st){
   if(!rows || rows.length<2) throw new Error("الملف فارغ أو لا يحتوي على صف عناوين وصفوف بيانات. تأكد أن أول صف فيه عناوين الأعمدة.");
   let headerRow=0;
@@ -1235,25 +1441,25 @@ function importPreview(rows, st){
     const get = f => idx[f]>=0 ? String(r[idx[f]]??"").trim() : "";
     const rawKind = normHeader(get("record_type"));
     const kind = KIND_MAP[rawKind] || (rawKind ? "" : "invoice");
-    if(!kind){ rejected.push({row:rowNo, errors:["نوع السجل غير معروف: "+get("record_type")+". الأنواع المقبولة: عميل، فاتورة، تحصيل، وعد، مهمة، اعتراض، تواصل"]}); return; }
+    if(!kind){ rejected.push({row:rowNo, errors:["نوع السجل غير معروف: "+get("record_type")+". الأنواع المقبولة: عميل، فاتورة، تحصيل، وعد، مهمة، اعتراض، تواصل، خطة سداد، لقطة"]}); return; }
     let rec = null, errors = [];
     if(kind==="customer"){
       rec = {code:get("code")||get("id"), name:get("name"), collector:get("collector")||"غير محدد",
         terms:parseAmountAr(get("terms")) ?? 30, limit:parseAmountAr(get("limit")) ?? 0,
         creditStatus:({"محجوب":"موقوف البيع الآجل","مراقبة":"تحت المتابعة"})[get("credit_status")]||get("credit_status")||"نشط", group:get("group"),
         pendingExposure:parseAmountAr(get("pending_exposure")) ?? 0,
-        reminders:get("reminders")||"مفعلة"};
+        reminders:get("reminders")||"مفعلة", segment:get("segment")||"يحتاج متابعة"};
       if(isNaN(rec.terms)||isNaN(rec.limit)||isNaN(rec.pendingExposure)) errors.push("مهلة السداد أو حد الائتمان أو مبلغ الطلبات بلا فاتورة ليس رقما صحيحا");
       errors = errors.concat(validateCustomer(rec,work));
       if(!errors.length) work.customers.push(rec);
     } else if(kind==="invoice"){
       rec = {id:get("id"), customer:get("customer")||get("code"),
         issue:excelDateToISO(get("issue")), due:excelDateToISO(get("due")),
-        amount:parseAmountAr(get("amount"))};
+        expectedDate:excelDateToISO(get("expected_date")), amount:parseAmountAr(get("amount"))};
       if(rec.amount==null||isNaN(rec.amount)) errors.push("مبلغ الفاتورة ليس رقما صحيحا");
       if(rec.customer && !work.customers.some(c=>c.code===rec.customer) && get("name")){
         const nc = {code:rec.customer, name:get("name"), collector:"غير محدد",
-          terms:30, limit:0, creditStatus:"تحت المتابعة", group:"", pendingExposure:0, reminders:"مفعلة"};
+          terms:30, limit:0, creditStatus:"تحت المتابعة", group:"", pendingExposure:0, reminders:"مفعلة", segment:"جديد"};
         work.customers.push(nc);
         accepted.push({kind:"customer", sourceRow:rowNo, data:nc});
       }
@@ -1306,6 +1512,29 @@ function importPreview(rows, st){
       if(rec.nextDate==="") rec.nextDate="";
       errors = errors.concat(validateContact(rec,work));
       if(!errors.length){ if(!Array.isArray(work.contacts)) work.contacts=[]; work.contacts.push(rec); }
+    } else if(kind==="payment_plan"){
+      const inv = work.invoices.find(i=>i.id===(get("invoice")||""));
+      rec = {id:get("id"), invoice:get("invoice"),
+        customer:get("customer")||get("code")||(inv?inv.customer:""),
+        startDate:excelDateToISO(get("start_date")||get("date")),
+        amount:parseAmountAr(get("amount")), installments:parseAmountAr(get("installments")),
+        intervalDays:parseAmountAr(get("interval_days")) ?? 14,
+        status:get("status")||"نشطة",
+        owner:get("owner")||get("collector")||((work.customers.find(c=>c.code===(get("customer")||get("code")||(inv?inv.customer:""))) || {}).collector||""),
+        note:get("note")};
+      if(rec.amount==null||isNaN(rec.amount)||rec.installments==null||isNaN(rec.installments)||isNaN(rec.intervalDays))
+        errors.push("مبلغ خطة السداد أو عدد الاقساط أو تكرار القسط ليس رقما صحيحا");
+      errors = errors.concat(validatePaymentPlan(rec,work));
+      if(!errors.length){ if(!Array.isArray(work.paymentPlans)) work.paymentPlans=[]; work.paymentPlans.push(rec); }
+    } else if(kind==="snapshot"){
+      const ceiRaw=parseAmountAr(get("cei"));
+      rec = {id:get("id"), date:excelDateToISO(get("date")),
+        ar:parseAmountAr(get("ar")||get("amount")), overdue:parseAmountAr(get("overdue")),
+        cei:ceiRaw==null?null:(ceiRaw>2?ceiRaw/100:ceiRaw), note:get("note")};
+      if(rec.ar==null||isNaN(rec.ar)||rec.overdue==null||isNaN(rec.overdue)||rec.cei==null||isNaN(rec.cei))
+        errors.push("مستحقات اللقطة أو متاخرها أو كفاءة تحصيلها ليست رقما صحيحا");
+      errors = errors.concat(validateSnapshot(rec,work));
+      if(!errors.length){ if(!Array.isArray(work.snapshots)) work.snapshots=[]; work.snapshots.push(rec); }
     } else {
       rec = {id:get("id"), customer:get("customer")||get("code"),
         type:get("type")||"مكالمة تحصيل", due:excelDateToISO(get("due")||get("date")),
@@ -1320,7 +1549,7 @@ function importPreview(rows, st){
 }
 /* ---- backup / export ---- */
 function makeBackup(st){
-  return {app:"customer-collections-credit-control", version:4,
+  return {app:"customer-collections-credit-control", version:5,
     exportedAt:new Date().toISOString(), state:clone(st)};
 }
 function restoreBackup(obj){
@@ -1347,24 +1576,14 @@ function exportSheets(st){
   const modeLabel={empty:"بداية فارغة",sample:"بيانات SAMPLE التجريبية",real:"بيانات فعلية",migrated:"بيانات محفوظة من نسخة سابقة"}[st.mode]||st.mode;
   return [
     {name:"بيانات للاستيراد", rows:unifiedCsv(st,true)},
-    {name:"ملخص", rows:[["المؤشر","القيمة"],["حالة البيانات",modeLabel],["تاريخ التقييم",st.asOf],
-      ["إجمالي الفواتير",d.invoiced],["التحصيلات الموزعة على الفواتير",d.receipts],["رصيد مستحقات العملاء",d.ar],
-      ["المبلغ المتأخر",d.overdue],["نسبة التحصيل %",Math.round(d.collectionRate*1000)/10],
-      ["متوسط أيام التحصيل",Math.round(d.dso*10)/10],["فواتير غير مسددة",d.openCount],
-      ["وعود سداد قادمة",d.pendingPromises.reduce((s,p)=>s+num(p.amount),0)],
-      ["اقتراحات إيقاف البيع الآجل",d.suggestedHolds.length],
-      ["اعتراضات مفتوحة",d.disputeStats.openCount],["مبلغ الاعتراضات المفتوحة",d.disputeStats.openAmount],
-      ["المتوقع تحصيله في 4 أسابيع",d.forecast.totalExpected],
-      ["فواتير تحتاج إلى متابعة",d.cadence.filter(x=>!x.suppressed).length],
-      ["شهور مغلقة",st.lockedMonths.map(m=>fmtDateDMY(m)).join("، ")]]},
-    {name:"العملاء", rows:[["نوع السجل","كود العميل","اسم العميل","مسؤول التحصيل","مهلة السداد بالأيام","حد الائتمان","حالة العميل","المجموعة","طلبات لم تصدر لها فواتير بعد","تذكيرات المتابعة","إجمالي الفواتير","المحصل","رصيد المستحقات","المبلغ المتأخر","نسبة استخدام الحد %","متوسط أيام التحصيل","اقتراح إيقاف البيع الآجل وسببه"]]
+    {name:"العملاء", rows:[["نوع السجل","كود العميل","اسم العميل","مسؤول التحصيل","مهلة السداد بالأيام","حد الائتمان","حالة العميل","المجموعة","طلبات لم تصدر لها فواتير بعد","تذكيرات المتابعة","شريحة المتابعة","إجمالي الفواتير","المحصل","رصيد المستحقات","المبلغ المتأخر","نسبة استخدام الحد %","متوسط أيام التحصيل","اقتراح إيقاف البيع الآجل وسببه"]]
       .concat(d.cust.map(c=>["عميل",c.code,c.name,c.collector,c.terms,c.limit,c.creditStatus,
-        c.group||"",c.pendingExposure,c.reminders||"مفعلة",
+        c.group||"",c.pendingExposure,c.reminders||"مفعلة",c.segment||"يحتاج متابعة",
         c.invoiced,c.collected,c.ar,c.overdue,Math.round(c.util*1000)/10,Math.round(c.dso*10)/10,
         c.suggestHold?c.suggestReasons.join("، "):""]))},
-    {name:"الفواتير وفترات التأخير", rows:[["نوع السجل","رقم الفاتورة","كود العميل","اسم العميل","تاريخ الإصدار","تاريخ الاستحقاق","مبلغ الفاتورة","المحصل","المتبقي","أيام التأخير","فترة التأخير","الحالة"]]
+    {name:"الفواتير وفترات التأخير", rows:[["نوع السجل","رقم الفاتورة","كود العميل","اسم العميل","تاريخ الإصدار","تاريخ الاستحقاق","مبلغ الفاتورة","المحصل","المتبقي","تاريخ الدفع المتوقع","مصدر التاريخ المتوقع","أيام التأخير","فترة التأخير","الحالة"]]
       .concat(d.inv.map(i=>["فاتورة",i.id,i.customer,nameOf(i.customer),i.issue,i.due,
-        i.amount,i.paid,i.balance,i.overdueDays,i.bucket,i.status]))},
+        i.amount,i.paid,i.balance,i.expectedDate,i.expectedSource,i.overdueDays,i.bucket,i.status]))},
     {name:"التحصيلات وتوزيعها", rows:[["نوع السجل","رقم الإيصال","تاريخ التحصيل","كود العميل","رقم الفاتورة","المبلغ الموزع على هذه الفاتورة","طريقة الدفع","ملاحظة"]]
       .concat(st.allocations.map(a=>["تحصيل موزع على فاتورة",a.receipt,a.date,a.customer,a.invoice,a.amount,a.method,a.note||""]))},
     {name:"وعود السداد", rows:[["نوع السجل","كود الوعد","كود العميل","تاريخ الوعد بالسداد","المبلغ","الحالة المسجلة","الحالة بعد احتساب التاريخ","ملاحظة"]]
@@ -1388,8 +1607,8 @@ function exportSheets(st){
     {name:"سجل التواصل", rows:[["نوع السجل","كود التواصل","كود العميل","اسم العميل","رقم الفاتورة","تاريخ التواصل","وسيلة التواصل","نتيجة التواصل","موعد المتابعة التالية","المسؤول عن المتابعة"]]
       .concat(d.contacts.map(x=>["تواصل",x.id,x.customer,nameOf(x.customer),x.invoice||"",x.date,
         x.channel,x.outcome,x.nextDate||"",x.owner]))},
-    {name:"فحص الائتمان والمخاطر", rows:[["كود العميل","اسم العميل","المجموعة","حد الائتمان","رصيد المستحقات","طلبات لم تصدر لها فواتير بعد","إجمالي التعرض الائتماني","المتاح من الحد","نسبة استخدام الحد %","المبلغ المتأخر","أقصى تأخير بالأيام","وعود لم يتم الوفاء بها","اعتراضات مفتوحة","مبلغ الاعتراضات المفتوحة","متوسط أيام التأخير","نسبة السداد في الموعد %","درجة المخاطر","تصنيف المخاطر","الإجراء المقترح"]]
-      .concat(d.cust.map(c=>[c.code,c.name,c.group||"",c.limit,c.ar,c.pendingExposure,c.exposure,c.available,
+    {name:"فحص الائتمان والمخاطر", rows:[["كود العميل","اسم العميل","المجموعة","شريحة المتابعة","حد الائتمان","رصيد المستحقات","طلبات لم تصدر لها فواتير بعد","إجمالي التعرض الائتماني","المتاح من الحد","نسبة استخدام الحد %","المبلغ المتأخر","أقصى تأخير بالأيام","وعود لم يتم الوفاء بها","اعتراضات مفتوحة","مبلغ الاعتراضات المفتوحة","متوسط أيام التأخير","نسبة السداد في الموعد %","درجة المخاطر","تصنيف المخاطر","الإجراء المقترح"]]
+      .concat(d.cust.map(c=>[c.code,c.name,c.group||"",c.segment||"",c.limit,c.ar,c.pendingExposure,c.exposure,c.available,
         Math.round(c.exposureUtil*1000)/10,c.overdue,c.maxOverdueDays,c.brokenPromises,c.openDisputes,
         c.openDisputeAmount,Math.round(c.avgDaysLate*10)/10,Math.round(c.onTimeRate*1000)/10,
         c.riskScore,c.riskGrade,c.riskAction]))},
@@ -1398,13 +1617,47 @@ function exportSheets(st){
       .concat([["الإجمالي","","",d.forecast.totalPromise,
         d.forecast.weeks.reduce((s,w)=>s+w.dueUnpromised,0),d.forecast.totalExpected],
         ["متأخر بلا وعد سداد كاف","","","","",d.forecast.overdueNoPromise]] )},
-    {name:"قائمة اولويات التحصيل", rows:[["الترتيب","كود العميل","اسم العميل","مسؤول التحصيل","رصيد المستحقات","المبلغ المتاخر","اقصى تاخير بالايام","تصنيف المخاطر","درجة الاولوية","الاجراء التالي"]]
-      .concat(d.worklist.map((w,idx)=>[idx+1,w.code,w.name,w.collector,w.ar,w.overdue,w.maxOverdueDays,w.riskGrade,w.score,w.action]))},
+    {name:"قائمة اولويات التحصيل", rows:[["الترتيب","كود العميل","اسم العميل","مسؤول التحصيل","شريحة المتابعة","رصيد المستحقات","المبلغ المتاخر","اقصى تاخير بالايام","تصنيف المخاطر","درجة الاولوية","الاجراء التالي"]]
+      .concat(d.worklist.map((w,idx)=>[idx+1,w.code,w.name,w.collector,w.segment,w.ar,w.overdue,w.maxOverdueDays,w.riskGrade,w.score,w.action]))},
     {name:"تركز المخاطر", rows:[["كود العميل","اسم العميل","رصيد المستحقات","نسبة من الاجمالي %","المبلغ المتاخر","نسبة من المتاخر %"]]
       .concat(d.concentration.top5.map(c=>[c.code,c.name,c.ar,Math.round(c.share*1000)/10,c.overdue,Math.round(c.overdueShare*1000)/10]))
       .concat([["اكبر 5 عملاء","","",Math.round(d.concentration.top5Share*1000)/10,"",Math.round(d.concentration.top5OverdueShare*1000)/10]])},
     {name:"الاتجاه الشهري", rows:[["الشهر","فواتير صادرة","تحصيلات","نسبة التحصيل الى الصادر %","رصيد ختامي تراكمي"]]
       .concat(d.trend.map(t=>[fmtDateDMY(t.month),t.invoiced,t.collected,Math.round(t.ratio*1000)/10,t.endingAR]))},
+    {name:"خطط السداد بالاقساط", rows:[["نوع السجل","كود الخطة","رقم الفاتورة","كود العميل","اسم العميل","تاريخ البداية","مبلغ الخطة","عدد الاقساط","تكرار القسط بالأيام","المدفوع","المتبقي","المستحق حتى التقييم","الفائت","تاريخ القسط التالي","مبلغ القسط التالي","الحالة المسجلة","الحالة المحسوبة","المسؤول","ملحوظة"]]
+      .concat(d.paymentPlans.map(x=>["خطة سداد",x.id,x.invoice,x.customer,nameOf(x.customer),x.startDate,x.amount,
+        x.installments,x.intervalDays,x.paid,x.remaining,x.dueToDate,x.missed,x.nextDate,x.nextAmount,
+        x.status,x.derivedStatus,x.owner,x.note||""]))},
+    {name:"اقساط خطط السداد", rows:[["كود الخطة","رقم الفاتورة","كود العميل","رقم القسط","تاريخ القسط","مبلغ القسط","التراكمي","المدفوع من القسط","المتبقي من القسط","حالة القسط"]]
+      .concat(d.paymentPlans.flatMap(x=>x.schedule.map(r=>[x.id,x.invoice,x.customer,r.no,r.date,r.amount,
+        r.cumulative,r.paid,r.remaining,r.state])))},
+    {name:"توقع التحصيل 13 اسبوعا", rows:[["الفترة","من تاريخ","الى تاريخ","حسب الاستحقاق التعاقدي","حسب التاريخ المتوقع وسلوك العميل","سيناريو ضغط بتاخير اضافي 14 يوما"],
+      ["حالي عند تاريخ التقييم او قبله","",st.asOf,d.forecast13.current.contractual,d.forecast13.current.expected,d.forecast13.current.stress]]
+      .concat(d.forecast13.weeks.map(w=>["الاسبوع "+w.week,w.from,w.to,w.contractual,w.expected,w.stress]))
+      .concat([["بعد الاسبوع الثالث عشر",addDays(st.asOf,92),"",d.forecast13.after.contractual,d.forecast13.after.expected,d.forecast13.after.stress],
+        ["الاجمالي ويساوي رصيد المستحقات","","",d.forecast13.totals.contractual,d.forecast13.totals.expected,d.forecast13.totals.stress]])},
+    {name:"شرائح متابعة العملاء", rows:[["الشريحة","عدد العملاء","المستحقات","المتاخر","الاجراء المقترح"]]
+      .concat(d.segments.map(x=>[x.segment,x.customers,x.ar,x.overdue,x.action]))},
+    {name:"اللقطات الشهرية", rows:[["نوع السجل","كود اللقطة","التاريخ","المستحقات","تغير المستحقات","المتاخر","تغير المتاخر","CEI %","تغير CEI بالنقاط المئوية","ملحوظة"]]
+      .concat(d.snapshots.map(x=>["لقطة",x.id,x.date,x.ar,x.arDelta,x.overdue,x.overdueDelta,
+        Math.round(x.cei*1000)/10,Math.round(x.ceiDelta*1000)/10,x.note||""]))},
+    {name:"ملخص", rows:[["المؤشر","القيمة"],["حالة البيانات",modeLabel],["تاريخ التقييم",st.asOf],
+      ["إجمالي الفواتير",d.invoiced],["التحصيلات الموزعة على الفواتير",d.receipts],["رصيد مستحقات العملاء",d.ar],
+      ["المبلغ المتأخر",d.overdue],["نسبة التحصيل %",Math.round(d.collectionRate*1000)/10],
+      ["متوسط أيام التحصيل",Math.round(d.dso*10)/10],["فواتير غير مسددة",d.openCount],
+      ["وعود سداد قادمة",d.pendingPromises.reduce((s,p)=>s+num(p.amount),0)],
+      ["اقتراحات إيقاف البيع الآجل",d.suggestedHolds.length],
+      ["اعتراضات مفتوحة",d.disputeStats.openCount],["مبلغ الاعتراضات المفتوحة",d.disputeStats.openAmount],
+      ["المتوقع تحصيله في 4 أسابيع",d.forecast.totalExpected],
+      ["فواتير تحتاج إلى متابعة",d.cadence.filter(x=>!x.suppressed).length],
+      ["خطط سداد نشطة",d.planStats.active],["مبلغ خطط السداد النشطة",d.planStats.total],
+      ["مدفوع خطط السداد النشطة",d.planStats.paid],["متبقي خطط السداد النشطة",d.planStats.remaining],
+      ["اقساط فائتة في خطط السداد",d.planStats.missed],
+      ["توقع 13 اسبوعا حسب الاستحقاق",d.forecast13.weeks.reduce((x,w)=>x+w.contractual,0)],
+      ["توقع 13 اسبوعا حسب التاريخ المتوقع",d.forecast13.weeks.reduce((x,w)=>x+w.expected,0)],
+      ["توقع 13 اسبوعا في سيناريو الضغط",d.forecast13.weeks.reduce((x,w)=>x+w.stress,0)],
+      ["عدد اللقطات الشهرية",d.snapshots.length],
+      ["شهور مغلقة",st.lockedMonths.map(m=>fmtDateDMY(m)).join("، ")]]},
     {name:"الفحوص", rows:[["الفحص","النتيجة"],
       ["إجمالي الفواتير - التحصيلات - أرصدة الفواتير المتبقية",(d.invoiced-d.receipts)-d.inv.reduce((s,i)=>s+i.balance,0)],
       ["مجموع فترات التأخير - رصيد مستحقات العملاء",d.aging.reduce((s,a)=>s+a.amount,0)-d.ar],
@@ -1412,7 +1665,20 @@ function exportSheets(st){
       ["مجموع الأسابيع الأربعة - إجمالي المتوقع تحصيله",d.forecast.weeks.reduce((s,w)=>s+w.expected,0)-d.forecast.totalExpected],
       ["التعرض الائتماني - رصيد المستحقات - مبلغ الطلبات التي لم تصدر لها فواتير بعد",d.cust.reduce((s,c)=>s+c.exposure,0)-d.ar-d.cust.reduce((s,c)=>s+c.pendingExposure,0)],
       ["مجموع تركز المجموعات - رصيد المستحقات",d.concentration.groups.reduce((s,g)=>s+g.ar,0)-d.ar],
-      ["اخر رصيد تراكمي شهري - رصيد المستحقات",(d.trend.length?d.trend[d.trend.length-1].endingAR:0)-d.ar]]}
+      ["اخر رصيد تراكمي شهري - رصيد المستحقات",(d.trend.length?d.trend[d.trend.length-1].endingAR:0)-d.ar],
+      ["توقع 13 اسبوعا تعاقدي - رصيد المستحقات",d.forecast13.checks[0]],
+      ["توقع 13 اسبوعا متوقع - رصيد المستحقات",d.forecast13.checks[1]],
+      ["توقع 13 اسبوعا ضغط - رصيد المستحقات",d.forecast13.checks[2]],
+      ["مدفوع خطط السداد النشطة + متبقيها - مبلغها",d.planStats.paid+d.planStats.remaining-d.planStats.total],
+      ["مجموع شرائح العملاء - رصيد المستحقات",d.segments.reduce((x,g)=>x+g.ar,0)-d.ar]]},
+    {name:"دليل الاستخدام", rows:[["الموضوع","الشرح"],
+      ["حالة البيانات",modeLabel],["تاريخ التقييم",st.asOf],
+      ["بيانات للاستيراد","اول ورقة فيها كل السجلات بصيغة موحدة ويمكن اعادة استيرادها في التطبيق"],
+      ["خطط السداد","المدفوع هو تحصيلات الفاتورة من بداية الخطة حتى تاريخ التقييم وبحد اقصى مبلغ الخطة، والخطة لا تنشئ رصيدا جديدا"],
+      ["تاريخ الدفع المتوقع","يدخل يدويا للفاتورة او يحسب من الاستحقاق مضافا اليه متوسط ايام التاخير الموجب في تحصيلات العميل"],
+      ["توقع 13 اسبوعا","يوزع ارصدة الفواتير المفتوحة فقط في ثلاثة سيناريوهات، ولا يضيف وعود السداد مرة اخرى"],
+      ["اللقطات الشهرية","تحفظ المستحقات والمتاخر وCEI في تاريخ اللقطة للمقارنة ولا تغير الارصدة"],
+      ["حدود الاداة","اداة متابعة فقط، لا ترسل رسائل ولا تغير حد ائتمان او حالة عميل تلقائيا"]]}
   ];
 }
 function buildExcelXml(sheets){
@@ -1457,14 +1723,16 @@ function buildExcelXml(sheets){
 function unifiedCsv(st,isoDates){
   const head = ["record_type","code","name","collector","terms","limit","credit_status",
     "id","customer","issue","due","date","amount","receipt","invoice","method","status","type","priority","next","note",
-    "group","pending_exposure","reminders","owner","reason","opened","deadline","evidence","channel","outcome","next_date"];
+    "group","pending_exposure","reminders","owner","reason","opened","deadline","evidence","channel","outcome","next_date",
+    "segment","expected_date","start_date","installments","interval_days","ar","overdue","cei"];
   const rows = [head];
   const dmy = v => isoDates ? (v||"") : (v ? fmtDateDMY(v) : "");
   const push = o => rows.push(head.map(h=>o[h]??""));
   st.customers.forEach(c=>push({record_type:"customer",code:c.code,name:c.name,collector:c.collector,
     terms:c.terms,limit:c.limit,credit_status:c.creditStatus,group:c.group||"",
-    pending_exposure:c.pendingExposure||0,reminders:c.reminders||"مفعلة"}));
-  st.invoices.forEach(i=>push({record_type:"invoice",id:i.id,customer:i.customer,issue:dmy(i.issue),due:dmy(i.due),amount:i.amount}));
+    pending_exposure:c.pendingExposure||0,reminders:c.reminders||"مفعلة",segment:c.segment||"يحتاج متابعة"}));
+  st.invoices.forEach(i=>push({record_type:"invoice",id:i.id,customer:i.customer,issue:dmy(i.issue),due:dmy(i.due),
+    expected_date:dmy(i.expectedDate||""),amount:i.amount}));
   st.allocations.forEach(a=>push({record_type:"allocation",receipt:a.receipt,date:dmy(a.date),customer:a.customer,
     invoice:a.invoice,amount:a.amount,method:a.method,note:a.note||""}));
   st.promises.forEach(p=>push({record_type:"promise",id:p.id,customer:p.customer,date:dmy(p.date),
@@ -1476,23 +1744,28 @@ function unifiedCsv(st,isoDates){
     deadline:dmy(x.deadline),evidence:x.evidence||""}));
   (st.contacts||[]).forEach(x=>push({record_type:"contact",id:x.id,customer:x.customer,invoice:x.invoice||"",
     date:dmy(x.date),owner:x.owner,channel:x.channel,outcome:x.outcome,next_date:dmy(x.nextDate||"")}));
+  (st.paymentPlans||[]).forEach(x=>push({record_type:"payment_plan",id:x.id,customer:x.customer,invoice:x.invoice,
+    start_date:dmy(x.startDate),amount:x.amount,installments:x.installments,interval_days:x.intervalDays,
+    status:x.status,owner:x.owner,note:x.note||""}));
+  (st.snapshots||[]).forEach(x=>push({record_type:"snapshot",id:x.id,date:dmy(x.date),ar:x.ar,
+    overdue:x.overdue,cei:x.cei,note:x.note||""}));
   return rows;
 }
-return {BUCKETS, DISPUTE_REASONS, DISPUTE_STATUSES, CONTACT_CHANNELS,
+return {BUCKETS, SEGMENTS, PLAN_STATUSES, DISPUTE_REASONS, DISPUTE_STATUSES, CONTACT_CHANNELS,
   clone, validDate, daysBetween, addDays, emptyState, migrateState, isLockedIn,
   validateCustomer, validateInvoice, validateAllocation, validatePromise, validateTask,
-  validateDispute, validateContact,
+  validateDispute, validateContact, validatePaymentPlan, validateSnapshot,
   validateState, promiseAutoStatus, deriveState, creditCheck, cadenceStage,
   planAutoAllocate, buildStatement,
   parseCSV, normHeader, parseAmountAr, excelDateToISO, fmtDateDMY, pickImportRows, importPreview,
-  makeBackup, restoreBackup, exportSheets, buildExcelXml, unifiedCsv, periodMetrics, monthlyTrend, concentration, priorityWorklist, reminderDraft};
+  makeBackup, restoreBackup, exportSheets, buildExcelXml, unifiedCsv, periodMetrics, makeSnapshot, monthlyTrend, concentration, priorityWorklist, reminderDraft};
 })();
 if(typeof module !== "undefined" && module.exports) module.exports = CollectionsLogic;
 </script>
 
 <script>
 "use strict";
-const SEED = {"asOf": "2026-12-26", "customers": [{"code": "C001", "name": "شركة النيل للتجارة", "collector": "سارة محمود", "terms": 30, "limit": 120000, "creditStatus": "نشط", "group": "تجزئة", "pendingExposure": 0, "reminders": "مفعلة"}, {"code": "C002", "name": "مجموعة الأهرام للتوزيع", "collector": "كريم عادل", "terms": 45, "limit": 130000, "creditStatus": "تحت المتابعة", "group": "توزيع", "pendingExposure": 18000, "reminders": "مفعلة"}, {"code": "C003", "name": "مؤسسة الدلتا للأغذية", "collector": "منى سامي", "terms": 30, "limit": 60000, "creditStatus": "تحت المتابعة", "group": "أغذية", "pendingExposure": 0, "reminders": "مفعلة"}, {"code": "C004", "name": "شركة البحر الأحمر للضيافة", "collector": "سارة محمود", "terms": 60, "limit": 200000, "creditStatus": "نشط", "group": "ضيافة", "pendingExposure": 35000, "reminders": "مفعلة"}, {"code": "C005", "name": "متاجر القاهرة الحديثة", "collector": "كريم عادل", "terms": 21, "limit": 50000, "creditStatus": "نشط", "group": "تجزئة", "pendingExposure": 0, "reminders": "موقوفة"}, {"code": "C006", "name": "شركة الوادي للتوريدات", "collector": "منى سامي", "terms": 30, "limit": 90000, "creditStatus": "نشط", "group": "توريدات", "pendingExposure": 6000, "reminders": "مفعلة"}, {"code": "C007", "name": "مجموعة الصحراء اللوجستية", "collector": "كريم عادل", "terms": 45, "limit": 85000, "creditStatus": "موقوف البيع الآجل", "group": "لوجستيات", "pendingExposure": 12000, "reminders": "مفعلة"}, {"code": "C008", "name": "شركة الشمس للإلكترونيات", "collector": "سارة محمود", "terms": 14, "limit": 55000, "creditStatus": "نشط", "group": "إلكترونيات", "pendingExposure": 0, "reminders": "مفعلة"}], "invoices": [{"id": "INV-1001", "customer": "C001", "issue": "2026-12-01", "due": "2026-12-31", "amount": 48000}, {"id": "INV-1002", "customer": "C001", "issue": "2026-11-10", "due": "2026-12-10", "amount": 36500}, {"id": "INV-1003", "customer": "C001", "issue": "2026-10-05", "due": "2026-11-04", "amount": 22000}, {"id": "INV-1004", "customer": "C002", "issue": "2026-12-15", "due": "2027-01-29", "amount": 72000}, {"id": "INV-1005", "customer": "C002", "issue": "2026-11-01", "due": "2026-12-16", "amount": 54000}, {"id": "INV-1006", "customer": "C002", "issue": "2026-09-20", "due": "2026-11-04", "amount": 31000}, {"id": "INV-1007", "customer": "C003", "issue": "2026-11-25", "due": "2026-12-25", "amount": 28500}, {"id": "INV-1008", "customer": "C003", "issue": "2026-10-18", "due": "2026-11-17", "amount": 19750}, {"id": "INV-1009", "customer": "C003", "issue": "2026-08-10", "due": "2026-09-09", "amount": 14200}, {"id": "INV-1010", "customer": "C004", "issue": "2026-12-10", "due": "2027-02-08", "amount": 96000}, {"id": "INV-1011", "customer": "C004", "issue": "2026-11-05", "due": "2027-01-04", "amount": 64000}, {"id": "INV-1012", "customer": "C004", "issue": "2026-09-15", "due": "2026-11-14", "amount": 45000}, {"id": "INV-1013", "customer": "C005", "issue": "2026-12-18", "due": "2027-01-08", "amount": 23750}, {"id": "INV-1014", "customer": "C005", "issue": "2026-11-20", "due": "2026-12-11", "amount": 18250}, {"id": "INV-1015", "customer": "C006", "issue": "2026-11-28", "due": "2026-12-28", "amount": 41000}, {"id": "INV-1016", "customer": "C006", "issue": "2026-10-12", "due": "2026-11-11", "amount": 33500}, {"id": "INV-1017", "customer": "C007", "issue": "2026-10-01", "due": "2026-11-15", "amount": 58000}, {"id": "INV-1018", "customer": "C007", "issue": "2026-08-15", "due": "2026-09-29", "amount": 39000}, {"id": "INV-1019", "customer": "C008", "issue": "2026-12-20", "due": "2027-01-03", "amount": 26750}, {"id": "INV-1020", "customer": "C008", "issue": "2026-11-30", "due": "2026-12-14", "amount": 15900}, {"id": "INV-1021", "customer": "C001", "issue": "2026-09-01", "due": "2026-10-01", "amount": 40000}, {"id": "INV-1022", "customer": "C004", "issue": "2026-08-20", "due": "2026-10-19", "amount": 80000}, {"id": "INV-1023", "customer": "C006", "issue": "2026-09-10", "due": "2026-10-10", "amount": 30000}, {"id": "INV-1024", "customer": "C008", "issue": "2026-10-20", "due": "2026-11-03", "amount": 21000}], "allocations": [{"receipt": "RCP-501", "date": "2026-09-28", "customer": "C001", "invoice": "INV-1021", "amount": 40000, "method": "تحويل بنكي", "note": "سداد كامل"}, {"receipt": "RCP-502", "date": "2026-10-05", "customer": "C004", "invoice": "INV-1022", "amount": 80000, "method": "تحويل بنكي", "note": "سداد كامل قبل الاستحقاق"}, {"receipt": "RCP-503", "date": "2026-10-08", "customer": "C006", "invoice": "INV-1023", "amount": 30000, "method": "تحويل بنكي", "note": "سداد كامل"}, {"receipt": "RCP-504", "date": "2026-11-02", "customer": "C008", "invoice": "INV-1024", "amount": 21000, "method": "محفظة إلكترونية", "note": "سداد كامل"}, {"receipt": "RCP-505", "date": "2026-12-08", "customer": "C001", "invoice": "INV-1002", "amount": 20000, "method": "تحويل بنكي", "note": "سداد جزئي"}, {"receipt": "RCP-506", "date": "2026-12-12", "customer": "C001", "invoice": "INV-1003", "amount": 10000, "method": "شيك", "note": "سداد جزئي"}, {"receipt": "RCP-507", "date": "2026-12-15", "customer": "C002", "invoice": "INV-1005", "amount": 30000, "method": "تحويل بنكي", "note": "سداد جزئي — وعد تم الوفاء به"}, {"receipt": "RCP-508", "date": "2026-11-20", "customer": "C002", "invoice": "INV-1006", "amount": 15000, "method": "تحويل بنكي", "note": "سداد جزئي"}, {"receipt": "RCP-509", "date": "2026-12-02", "customer": "C003", "invoice": "INV-1008", "amount": 9750, "method": "نقدي", "note": "سداد جزئي"}, {"receipt": "RCP-510", "date": "2026-12-18", "customer": "C004", "invoice": "INV-1011", "amount": 24000, "method": "تحويل بنكي", "note": "دفعة مقدمة جزئية"}, {"receipt": "RCP-511", "date": "2026-11-30", "customer": "C004", "invoice": "INV-1012", "amount": 20000, "method": "شيك", "note": "سداد جزئي"}, {"receipt": "RCP-512", "date": "2026-12-11", "customer": "C005", "invoice": "INV-1014", "amount": 8250, "method": "محفظة إلكترونية", "note": "سداد جزئي"}, {"receipt": "RCP-513", "date": "2026-12-20", "customer": "C006", "invoice": "INV-1015", "amount": 11000, "method": "تحويل بنكي", "note": "سداد جزئي"}, {"receipt": "RCP-514", "date": "2026-11-25", "customer": "C007", "invoice": "INV-1017", "amount": 18000, "method": "تحويل بنكي", "note": "سداد جزئي"}, {"receipt": "RCP-515", "date": "2026-12-22", "customer": "C008", "invoice": "INV-1020", "amount": 5900, "method": "محفظة إلكترونية", "note": "سداد جزئي — وعد تم الوفاء به"}], "promises": [{"id": "P-001", "customer": "C002", "date": "2026-12-28", "amount": 24000, "status": "قيد الانتظار", "note": "باقي INV-1005"}, {"id": "P-002", "customer": "C003", "date": "2026-12-20", "amount": 10000, "status": "لم يتم الوفاء به", "note": "لم يصل السداد، ويحتاج الأمر إلى تصعيد"}, {"id": "P-003", "customer": "C007", "date": "2026-12-30", "amount": 20000, "status": "قيد الانتظار", "note": "شرط إلغاء إيقاف البيع الآجل جزئيا"}, {"id": "P-004", "customer": "C001", "date": "2026-12-08", "amount": 20000, "status": "تم الوفاء", "note": "RCP-505"}, {"id": "P-005", "customer": "C006", "date": "2027-01-05", "amount": 15000, "status": "قيد الانتظار", "note": "من INV-1016"}, {"id": "P-006", "customer": "C008", "date": "2026-12-22", "amount": 5900, "status": "تم الوفاء", "note": "RCP-515"}, {"id": "P-007", "customer": "C005", "date": "2026-12-27", "amount": 10000, "status": "قيد الانتظار", "note": "باقي INV-1014"}, {"id": "P-008", "customer": "C004", "date": "2026-12-18", "amount": 24000, "status": "تم الوفاء", "note": "RCP-510"}], "tasks": [{"id": "T-001", "customer": "C003", "type": "مكالمة تحصيل", "due": "2026-12-27", "priority": "عالية", "status": "مفتوحة", "next": "متابعة الوعد الذي لم يتم الوفاء به P-002 وطلب جدول سداد مكتوب"}, {"id": "T-002", "customer": "C007", "type": "زيارة", "due": "2026-12-28", "priority": "عالية", "status": "مفتوحة", "next": "مراجعة إيقاف البيع الآجل ونسبة استخدام الحد قبل أي شحنة جديدة"}, {"id": "T-003", "customer": "C002", "type": "بريد إلكتروني", "due": "2026-12-27", "priority": "متوسطة", "status": "مفتوحة", "next": "إرسال كشف حساب وتأكيد وعد 28 ديسمبر"}, {"id": "T-004", "customer": "C001", "type": "مكالمة تحصيل", "due": "2026-12-29", "priority": "متوسطة", "status": "مفتوحة", "next": "تأكيد سداد INV-1001 في موعدها"}, {"id": "T-005", "customer": "C008", "type": "مكالمة تحصيل", "due": "2026-12-26", "priority": "منخفضة", "status": "مكتملة", "next": "تم التأكيد — RCP-515 وصل"}, {"id": "T-006", "customer": "C004", "type": "اجتماع", "due": "2027-01-03", "priority": "منخفضة", "status": "مفتوحة", "next": "مراجعة مهلة سداد 60 يوما وإجمالي التعرض الائتماني"}, {"id": "T-007", "customer": "C006", "type": "بريد إلكتروني", "due": "2026-12-30", "priority": "متوسطة", "status": "مفتوحة", "next": "تذكير بـ INV-1016 المتأخرة"}, {"id": "T-008", "customer": "C005", "type": "مكالمة تحصيل", "due": "2026-12-27", "priority": "عالية", "status": "مفتوحة", "next": "تأكيد وعد P-007 قبل نهاية اليوم"}], "disputes": [{"id": "D-001", "invoice": "INV-1006", "customer": "C002", "amount": 6000, "reason": "فرق سعر", "owner": "كريم عادل", "opened": "2026-12-10", "deadline": "2026-12-30", "status": "غير صحيح قيد الاسترداد", "evidence": "قائمة أسعار متفق عليها", "note": "العميل خصم عند السداد الجزئي"}, {"id": "D-002", "invoice": "INV-1009", "customer": "C003", "amount": 4200, "reason": "نقص كمية", "owner": "منى سامي", "opened": "2026-11-28", "deadline": "2026-12-20", "status": "مفتوح", "evidence": "إذن تسليم موقع", "note": "فات موعد البت ويحتاج إلى تصعيد"}, {"id": "D-003", "invoice": "INV-1012", "customer": "C004", "amount": 5000, "reason": "خصم ترويجي", "owner": "سارة محمود", "opened": "2026-12-05", "deadline": "2027-01-04", "status": "صحيح لصالح العميل", "evidence": "اتفاق عرض موسمي", "note": "ينتظر اعتماد تسوية ولا يغير الرصيد هنا"}, {"id": "D-004", "invoice": "INV-1018", "customer": "C007", "amount": 9000, "reason": "تلف", "owner": "كريم عادل", "opened": "2026-10-15", "deadline": "2026-11-15", "status": "مشطوب", "evidence": "محضر تلف", "note": "شطب معتمد في المثال"}, {"id": "D-005", "invoice": "INV-1003", "customer": "C001", "amount": 3000, "reason": "خصم سداد مبكر", "owner": "سارة محمود", "opened": "2026-11-20", "deadline": "2026-12-05", "status": "تم الاسترداد", "evidence": "شروط فاتورة", "note": "خصم خارج مدة الخصم وتم استرداده"}], "contacts": [{"id": "CT-001", "customer": "C003", "invoice": "INV-1009", "date": "2026-12-24", "channel": "مكالمة", "outcome": "مراجعة إذن التسليم والرد النهائي", "nextDate": "2026-12-27", "owner": "منى سامي"}, {"id": "CT-002", "customer": "C007", "invoice": "INV-1017", "date": "2026-12-23", "channel": "زيارة", "outcome": "طلب جدول سداد مكتوب", "nextDate": "2026-12-30", "owner": "كريم عادل"}, {"id": "CT-003", "customer": "C002", "invoice": "INV-1005", "date": "2026-12-21", "channel": "بريد إلكتروني", "outcome": "تأكيد وعد السداد", "nextDate": "2026-12-28", "owner": "كريم عادل"}, {"id": "CT-004", "customer": "C001", "invoice": "INV-1001", "date": "2026-12-24", "channel": "مكالمة", "outcome": "تأكيد موعد الاستحقاق القادم", "nextDate": "2026-12-29", "owner": "سارة محمود"}, {"id": "CT-005", "customer": "C006", "invoice": "INV-1016", "date": "2026-12-18", "channel": "بريد إلكتروني", "outcome": "تذكير بالفاتورة المتأخرة", "nextDate": "2026-12-27", "owner": "منى سامي"}, {"id": "CT-006", "customer": "C008", "invoice": "INV-1020", "date": "2026-12-20", "channel": "مكالمة", "outcome": "وصل سداد جزئي ووعد بالباقي", "nextDate": "", "owner": "سارة محمود"}]};
+const SEED = {"asOf": "2026-12-26", "customers": [{"code": "C001", "name": "شركة النيل للتجارة", "collector": "سارة محمود", "terms": 30, "limit": 120000, "creditStatus": "نشط", "group": "تجزئة", "pendingExposure": 0, "reminders": "مفعلة", "segment": "منتظم"}, {"code": "C002", "name": "مجموعة الأهرام للتوزيع", "collector": "كريم عادل", "terms": 45, "limit": 130000, "creditStatus": "تحت المتابعة", "group": "توزيع", "pendingExposure": 18000, "reminders": "مفعلة", "segment": "يحتاج متابعة"}, {"code": "C003", "name": "مؤسسة الدلتا للأغذية", "collector": "منى سامي", "terms": 30, "limit": 60000, "creditStatus": "تحت المتابعة", "group": "أغذية", "pendingExposure": 0, "reminders": "مفعلة", "segment": "عالي المخاطر"}, {"code": "C004", "name": "شركة البحر الأحمر للضيافة", "collector": "سارة محمود", "terms": 60, "limit": 200000, "creditStatus": "نشط", "group": "ضيافة", "pendingExposure": 35000, "reminders": "مفعلة", "segment": "منتظم"}, {"code": "C005", "name": "متاجر القاهرة الحديثة", "collector": "كريم عادل", "terms": 21, "limit": 50000, "creditStatus": "نشط", "group": "تجزئة", "pendingExposure": 0, "reminders": "موقوفة", "segment": "يحتاج متابعة"}, {"code": "C006", "name": "شركة الوادي للتوريدات", "collector": "منى سامي", "terms": 30, "limit": 90000, "creditStatus": "نشط", "group": "توريدات", "pendingExposure": 6000, "reminders": "مفعلة", "segment": "يحتاج متابعة"}, {"code": "C007", "name": "مجموعة الصحراء اللوجستية", "collector": "كريم عادل", "terms": 45, "limit": 85000, "creditStatus": "موقوف البيع الآجل", "group": "لوجستيات", "pendingExposure": 12000, "reminders": "مفعلة", "segment": "عالي المخاطر"}, {"code": "C008", "name": "شركة الشمس للإلكترونيات", "collector": "سارة محمود", "terms": 14, "limit": 55000, "creditStatus": "نشط", "group": "إلكترونيات", "pendingExposure": 0, "reminders": "مفعلة", "segment": "جديد"}], "invoices": [{"id": "INV-1001", "customer": "C001", "issue": "2026-12-01", "due": "2026-12-31", "amount": 48000, "expectedDate": "2027-01-05"}, {"id": "INV-1002", "customer": "C001", "issue": "2026-11-10", "due": "2026-12-10", "amount": 36500, "expectedDate": ""}, {"id": "INV-1003", "customer": "C001", "issue": "2026-10-05", "due": "2026-11-04", "amount": 22000, "expectedDate": ""}, {"id": "INV-1004", "customer": "C002", "issue": "2026-12-15", "due": "2027-01-29", "amount": 72000, "expectedDate": "2027-02-05"}, {"id": "INV-1005", "customer": "C002", "issue": "2026-11-01", "due": "2026-12-16", "amount": 54000, "expectedDate": ""}, {"id": "INV-1006", "customer": "C002", "issue": "2026-09-20", "due": "2026-11-04", "amount": 31000, "expectedDate": ""}, {"id": "INV-1007", "customer": "C003", "issue": "2026-11-25", "due": "2026-12-25", "amount": 28500, "expectedDate": ""}, {"id": "INV-1008", "customer": "C003", "issue": "2026-10-18", "due": "2026-11-17", "amount": 19750, "expectedDate": ""}, {"id": "INV-1009", "customer": "C003", "issue": "2026-08-10", "due": "2026-09-09", "amount": 14200, "expectedDate": ""}, {"id": "INV-1010", "customer": "C004", "issue": "2026-12-10", "due": "2027-02-08", "amount": 96000, "expectedDate": "2027-02-15"}, {"id": "INV-1011", "customer": "C004", "issue": "2026-11-05", "due": "2027-01-04", "amount": 64000, "expectedDate": ""}, {"id": "INV-1012", "customer": "C004", "issue": "2026-09-15", "due": "2026-11-14", "amount": 45000, "expectedDate": ""}, {"id": "INV-1013", "customer": "C005", "issue": "2026-12-18", "due": "2027-01-08", "amount": 23750, "expectedDate": "2027-01-10"}, {"id": "INV-1014", "customer": "C005", "issue": "2026-11-20", "due": "2026-12-11", "amount": 18250, "expectedDate": ""}, {"id": "INV-1015", "customer": "C006", "issue": "2026-11-28", "due": "2026-12-28", "amount": 41000, "expectedDate": ""}, {"id": "INV-1016", "customer": "C006", "issue": "2026-10-12", "due": "2026-11-11", "amount": 33500, "expectedDate": ""}, {"id": "INV-1017", "customer": "C007", "issue": "2026-10-01", "due": "2026-11-15", "amount": 58000, "expectedDate": ""}, {"id": "INV-1018", "customer": "C007", "issue": "2026-08-15", "due": "2026-09-29", "amount": 39000, "expectedDate": ""}, {"id": "INV-1019", "customer": "C008", "issue": "2026-12-20", "due": "2027-01-03", "amount": 26750, "expectedDate": "2027-01-03"}, {"id": "INV-1020", "customer": "C008", "issue": "2026-11-30", "due": "2026-12-14", "amount": 15900, "expectedDate": ""}, {"id": "INV-1021", "customer": "C001", "issue": "2026-09-01", "due": "2026-10-01", "amount": 40000, "expectedDate": ""}, {"id": "INV-1022", "customer": "C004", "issue": "2026-08-20", "due": "2026-10-19", "amount": 80000, "expectedDate": ""}, {"id": "INV-1023", "customer": "C006", "issue": "2026-09-10", "due": "2026-10-10", "amount": 30000, "expectedDate": ""}, {"id": "INV-1024", "customer": "C008", "issue": "2026-10-20", "due": "2026-11-03", "amount": 21000, "expectedDate": ""}], "allocations": [{"receipt": "RCP-501", "date": "2026-09-28", "customer": "C001", "invoice": "INV-1021", "amount": 40000, "method": "تحويل بنكي", "note": "سداد كامل"}, {"receipt": "RCP-502", "date": "2026-10-05", "customer": "C004", "invoice": "INV-1022", "amount": 80000, "method": "تحويل بنكي", "note": "سداد كامل قبل الاستحقاق"}, {"receipt": "RCP-503", "date": "2026-10-08", "customer": "C006", "invoice": "INV-1023", "amount": 30000, "method": "تحويل بنكي", "note": "سداد كامل"}, {"receipt": "RCP-504", "date": "2026-11-02", "customer": "C008", "invoice": "INV-1024", "amount": 21000, "method": "محفظة إلكترونية", "note": "سداد كامل"}, {"receipt": "RCP-505", "date": "2026-12-08", "customer": "C001", "invoice": "INV-1002", "amount": 20000, "method": "تحويل بنكي", "note": "سداد جزئي"}, {"receipt": "RCP-506", "date": "2026-12-12", "customer": "C001", "invoice": "INV-1003", "amount": 10000, "method": "شيك", "note": "سداد جزئي"}, {"receipt": "RCP-507", "date": "2026-12-15", "customer": "C002", "invoice": "INV-1005", "amount": 30000, "method": "تحويل بنكي", "note": "سداد جزئي — وعد تم الوفاء به"}, {"receipt": "RCP-508", "date": "2026-11-20", "customer": "C002", "invoice": "INV-1006", "amount": 15000, "method": "تحويل بنكي", "note": "سداد جزئي"}, {"receipt": "RCP-509", "date": "2026-12-02", "customer": "C003", "invoice": "INV-1008", "amount": 9750, "method": "نقدي", "note": "سداد جزئي"}, {"receipt": "RCP-510", "date": "2026-12-18", "customer": "C004", "invoice": "INV-1011", "amount": 24000, "method": "تحويل بنكي", "note": "دفعة مقدمة جزئية"}, {"receipt": "RCP-511", "date": "2026-11-30", "customer": "C004", "invoice": "INV-1012", "amount": 20000, "method": "شيك", "note": "سداد جزئي"}, {"receipt": "RCP-512", "date": "2026-12-11", "customer": "C005", "invoice": "INV-1014", "amount": 8250, "method": "محفظة إلكترونية", "note": "سداد جزئي"}, {"receipt": "RCP-513", "date": "2026-12-20", "customer": "C006", "invoice": "INV-1015", "amount": 11000, "method": "تحويل بنكي", "note": "سداد جزئي"}, {"receipt": "RCP-514", "date": "2026-11-25", "customer": "C007", "invoice": "INV-1017", "amount": 18000, "method": "تحويل بنكي", "note": "سداد جزئي"}, {"receipt": "RCP-515", "date": "2026-12-22", "customer": "C008", "invoice": "INV-1020", "amount": 5900, "method": "محفظة إلكترونية", "note": "سداد جزئي — وعد تم الوفاء به"}], "promises": [{"id": "P-001", "customer": "C002", "date": "2026-12-28", "amount": 24000, "status": "قيد الانتظار", "note": "باقي INV-1005"}, {"id": "P-002", "customer": "C003", "date": "2026-12-20", "amount": 10000, "status": "لم يتم الوفاء به", "note": "لم يصل السداد، ويحتاج الأمر إلى تصعيد"}, {"id": "P-003", "customer": "C007", "date": "2026-12-30", "amount": 20000, "status": "قيد الانتظار", "note": "شرط إلغاء إيقاف البيع الآجل جزئيا"}, {"id": "P-004", "customer": "C001", "date": "2026-12-08", "amount": 20000, "status": "تم الوفاء", "note": "RCP-505"}, {"id": "P-005", "customer": "C006", "date": "2027-01-05", "amount": 15000, "status": "قيد الانتظار", "note": "من INV-1016"}, {"id": "P-006", "customer": "C008", "date": "2026-12-22", "amount": 5900, "status": "تم الوفاء", "note": "RCP-515"}, {"id": "P-007", "customer": "C005", "date": "2026-12-27", "amount": 10000, "status": "قيد الانتظار", "note": "باقي INV-1014"}, {"id": "P-008", "customer": "C004", "date": "2026-12-18", "amount": 24000, "status": "تم الوفاء", "note": "RCP-510"}], "tasks": [{"id": "T-001", "customer": "C003", "type": "مكالمة تحصيل", "due": "2026-12-27", "priority": "عالية", "status": "مفتوحة", "next": "متابعة الوعد الذي لم يتم الوفاء به P-002 وطلب جدول سداد مكتوب"}, {"id": "T-002", "customer": "C007", "type": "زيارة", "due": "2026-12-28", "priority": "عالية", "status": "مفتوحة", "next": "مراجعة إيقاف البيع الآجل ونسبة استخدام الحد قبل أي شحنة جديدة"}, {"id": "T-003", "customer": "C002", "type": "بريد إلكتروني", "due": "2026-12-27", "priority": "متوسطة", "status": "مفتوحة", "next": "إرسال كشف حساب وتأكيد وعد 28 ديسمبر"}, {"id": "T-004", "customer": "C001", "type": "مكالمة تحصيل", "due": "2026-12-29", "priority": "متوسطة", "status": "مفتوحة", "next": "تأكيد سداد INV-1001 في موعدها"}, {"id": "T-005", "customer": "C008", "type": "مكالمة تحصيل", "due": "2026-12-26", "priority": "منخفضة", "status": "مكتملة", "next": "تم التأكيد — RCP-515 وصل"}, {"id": "T-006", "customer": "C004", "type": "اجتماع", "due": "2027-01-03", "priority": "منخفضة", "status": "مفتوحة", "next": "مراجعة مهلة سداد 60 يوما وإجمالي التعرض الائتماني"}, {"id": "T-007", "customer": "C006", "type": "بريد إلكتروني", "due": "2026-12-30", "priority": "متوسطة", "status": "مفتوحة", "next": "تذكير بـ INV-1016 المتأخرة"}, {"id": "T-008", "customer": "C005", "type": "مكالمة تحصيل", "due": "2026-12-27", "priority": "عالية", "status": "مفتوحة", "next": "تأكيد وعد P-007 قبل نهاية اليوم"}], "disputes": [{"id": "D-001", "invoice": "INV-1006", "customer": "C002", "amount": 6000, "reason": "فرق سعر", "owner": "كريم عادل", "opened": "2026-12-10", "deadline": "2026-12-30", "status": "غير صحيح قيد الاسترداد", "evidence": "قائمة أسعار متفق عليها", "note": "العميل خصم عند السداد الجزئي"}, {"id": "D-002", "invoice": "INV-1009", "customer": "C003", "amount": 4200, "reason": "نقص كمية", "owner": "منى سامي", "opened": "2026-11-28", "deadline": "2026-12-20", "status": "مفتوح", "evidence": "إذن تسليم موقع", "note": "فات موعد البت ويحتاج إلى تصعيد"}, {"id": "D-003", "invoice": "INV-1012", "customer": "C004", "amount": 5000, "reason": "خصم ترويجي", "owner": "سارة محمود", "opened": "2026-12-05", "deadline": "2027-01-04", "status": "صحيح لصالح العميل", "evidence": "اتفاق عرض موسمي", "note": "ينتظر اعتماد تسوية ولا يغير الرصيد هنا"}, {"id": "D-004", "invoice": "INV-1018", "customer": "C007", "amount": 9000, "reason": "تلف", "owner": "كريم عادل", "opened": "2026-10-15", "deadline": "2026-11-15", "status": "مشطوب", "evidence": "محضر تلف", "note": "شطب معتمد في المثال"}, {"id": "D-005", "invoice": "INV-1003", "customer": "C001", "amount": 3000, "reason": "خصم سداد مبكر", "owner": "سارة محمود", "opened": "2026-11-20", "deadline": "2026-12-05", "status": "تم الاسترداد", "evidence": "شروط فاتورة", "note": "خصم خارج مدة الخصم وتم استرداده"}], "contacts": [{"id": "CT-001", "customer": "C003", "invoice": "INV-1009", "date": "2026-12-24", "channel": "مكالمة", "outcome": "مراجعة إذن التسليم والرد النهائي", "nextDate": "2026-12-27", "owner": "منى سامي"}, {"id": "CT-002", "customer": "C007", "invoice": "INV-1017", "date": "2026-12-23", "channel": "زيارة", "outcome": "طلب جدول سداد مكتوب", "nextDate": "2026-12-30", "owner": "كريم عادل"}, {"id": "CT-003", "customer": "C002", "invoice": "INV-1005", "date": "2026-12-21", "channel": "بريد إلكتروني", "outcome": "تأكيد وعد السداد", "nextDate": "2026-12-28", "owner": "كريم عادل"}, {"id": "CT-004", "customer": "C001", "invoice": "INV-1001", "date": "2026-12-24", "channel": "مكالمة", "outcome": "تأكيد موعد الاستحقاق القادم", "nextDate": "2026-12-29", "owner": "سارة محمود"}, {"id": "CT-005", "customer": "C006", "invoice": "INV-1016", "date": "2026-12-18", "channel": "بريد إلكتروني", "outcome": "تذكير بالفاتورة المتأخرة", "nextDate": "2026-12-27", "owner": "منى سامي"}, {"id": "CT-006", "customer": "C008", "invoice": "INV-1020", "date": "2026-12-20", "channel": "مكالمة", "outcome": "وصل سداد جزئي ووعد بالباقي", "nextDate": "", "owner": "سارة محمود"}], "paymentPlans": [{"id": "PP-001", "invoice": "INV-1009", "customer": "C003", "startDate": "2026-12-01", "amount": 14200, "installments": 4, "intervalDays": 14, "status": "نشطة", "owner": "منى سامي", "note": "جدول سداد مطلوب بعد الاعتراض"}, {"id": "PP-002", "invoice": "INV-1017", "customer": "C007", "startDate": "2026-11-20", "amount": 40000, "installments": 4, "intervalDays": 30, "status": "نشطة", "owner": "كريم عادل", "note": "شرط مراجعة ايقاف البيع الآجل"}, {"id": "PP-003", "invoice": "INV-1015", "customer": "C006", "startDate": "2026-12-20", "amount": 30000, "installments": 3, "intervalDays": 14, "status": "نشطة", "owner": "منى سامي", "note": "باقي الفاتورة على ثلاث دفعات"}], "snapshots": [{"id": "SNAP-2026-10", "date": "2026-10-31", "ar": 283450, "overdue": 53200, "cei": 0.674, "note": "لقطة نهاية اكتوبر"}, {"id": "SNAP-2026-11", "date": "2026-11-30", "ar": 467600, "overdue": 209450, "cei": 0.2611, "note": "لقطة نهاية نوفمبر"}]};
 const KEY = "customer-collections-credit-control-v1";
 const BUCKETS = CollectionsLogic.BUCKETS;
 function sampleState(){
@@ -1531,9 +1804,9 @@ function daysBetween(a,b){ return Math.round((new Date(b+"T00:00:00") - new Date
 function derive(){ return CollectionsLogic.deriveState(state); }
 const custName = code => (state.customers.find(c=>c.code===code)||{}).name || code;
 function pill(text){
-  const cls = ["تم سدادها بالكامل","تم الوفاء","نشط","مكتملة","تم الاسترداد","يمكن البيع ضمن الحد","يحتاج إلى متابعة"].includes(text) ? "ok"
-    : ["متأخر","لم يتم الوفاء به","موقوف البيع الآجل","عالية","فات موعد البت","إيقاف مقترح","مشطوب"].includes(text) ? "bad"
-    : ["تحت المتابعة","قيد الانتظار","متوسطة","مفتوح","موعد البت قريب","مراجعة","غير صحيح قيد الاسترداد"].includes(text) || text.includes("جزئي") ? "warn"
+  const cls = ["تم سدادها بالكامل","تم الوفاء","نشط","مكتملة","تم الاسترداد","يمكن البيع ضمن الحد","يحتاج إلى متابعة","منتظم","نشطة وغير فائتة","مدفوع"].includes(text) ? "ok"
+    : ["متأخر","لم يتم الوفاء به","موقوف البيع الآجل","عالية","فات موعد البت","إيقاف مقترح","مشطوب","عالي المخاطر","نشطة وبها قسط فائت","فائت","ملغاة"].includes(text) ? "bad"
+    : ["تحت المتابعة","قيد الانتظار","متوسطة","مفتوح","موعد البت قريب","مراجعة","غير صحيح قيد الاسترداد","يحتاج متابعة","جديد","قادم"].includes(text) || text.includes("جزئي") ? "warn"
     : text==="مفتوحة" ? "rose" : "info";
   return `<span class="pill ${cls}">${esc(text)}</span>`;
 }
@@ -1577,6 +1850,10 @@ function fillSelects(d){
   contactInv.innerHTML = '<option value="">بلا فاتورة محددة</option>' +
     d.inv.map(i=>`<option value="${esc(i.id)}">${esc(i.id)} — ${esc(custName(i.customer))}</option>`).join("");
   if(cv) contactInv.value=cv;
+  const planSel = document.querySelector('#form-plan select[name="invoice"]');
+  const pv = planSel.value;
+  planSel.innerHTML = d.inv.filter(i=>i.balance>0.005).map(i=>`<option value="${esc(i.id)}">${esc(i.id)} — ${esc(custName(i.customer))} — متبق ${money(i.balance)}</option>`).join("");
+  if(pv) planSel.value=pv;
 }
 function render(){
   const d = derive();
@@ -1602,6 +1879,9 @@ function render(){
     ["المتوقع تحصيله في 4 أسابيع", money(d.forecast.totalExpected), "منها وعود سداد "+money(d.forecast.totalPromise)+"، والباقي مستحق لا يغطيه وعد"],
     ["فواتير تحتاج إلى متابعة", String(d.cadence.filter(x=>!x.suppressed).length), "فاتورة تحتاج إلى إجراء، و"+d.cadence.filter(x=>x.suppressed).length+" متوقفة مؤقتا لسبب موضح"],
     ["إجمالي التعرض الائتماني", money(d.cust.reduce((s,c)=>s+c.exposure,0)), "رصيد المستحقات + طلبات لم تصدر لها فواتير بعد"],
+    ["اقساط فائتة في خطط السداد", money(d.planStats.missed), d.planStats.missedCount+" خطة بها قسط فائت من "+d.planStats.active+" خطة نشطة"],
+    ["توقع 13 اسبوعا بالتاريخ المتوقع", money(d.forecast13.weeks.reduce((s,w)=>s+w.expected,0)), "حاليا "+money(d.forecast13.current.expected)+" وبعد الاسبوع 13 مبلغ "+money(d.forecast13.after.expected)],
+    ["اخر لقطة شهرية", d.snapshots.length?money(d.snapshots[d.snapshots.length-1].ar):"لا لقطات", d.snapshots.length?fmtDate(d.snapshots[d.snapshots.length-1].date)+" • CEI "+pct(d.snapshots[d.snapshots.length-1].cei):"استخدم زر التقاط لقطة"],
   ];
   $("kpis").innerHTML = kpis.map(k=>`<div class="kpi"><div class="t">${esc(k[0])}</div><div class="v">${esc(k[1])}</div><div class="n">${esc(k[2])}</div></div>`).join("");
 
@@ -1620,6 +1900,11 @@ function render(){
       d.cust.reduce((s,c)=>s+c.exposure,0)-d.ar-d.cust.reduce((s,c)=>s+c.pendingExposure,0)],
     ["مجموع أسابيع التوقع − إجمالي المتوقع تحصيله",
       d.forecast.weeks.reduce((s,w)=>s+w.expected,0)-d.forecast.totalExpected],
+    ["توقع 13 اسبوعا تعاقدي − رصيد المستحقات", d.forecast13.checks[0]],
+    ["توقع 13 اسبوعا متوقع − رصيد المستحقات", d.forecast13.checks[1]],
+    ["توقع 13 اسبوعا ضغط − رصيد المستحقات", d.forecast13.checks[2]],
+    ["مدفوع خطط السداد النشطة + متبقيها − مبلغها", d.planStats.paid+d.planStats.remaining-d.planStats.total],
+    ["مجموع شرائح العملاء − رصيد المستحقات", d.segments.reduce((s,g)=>s+g.ar,0)-d.ar],
   ];
   $("checks").innerHTML = checks.map(c=>{
     const ok = Math.abs(c[1])<0.01;
@@ -1652,24 +1937,24 @@ function render(){
     <td class="num">${money(c.ar)}</td><td class="num">${money(c.pendingExposure)}</td>
     <td class="num">${money(c.exposure)}</td><td class="num">${money(c.available)}</td>
     <td><b>${pct(c.exposureUtil)}</b><div class="util"><i class="${c.exposureUtil>=0.9?"hot":""}" style="width:${Math.min(100,100*c.exposureUtil).toFixed(1)}%"></i></div></td>
-    <td class="num">${money(c.overdue)}</td><td class="num">${c.open}</td>
+    <td class="num">${money(c.overdue)}</td><td class="num">${c.open}</td><td>${pill(c.segment||"يحتاج متابعة")}</td>
     <td><span class="pill ${["D","E"].includes(c.riskGrade)?"bad":c.riskGrade==="C"?"warn":"ok"}">${esc(c.riskGrade)} ${c.riskScore}</span></td>
     <td>${pill(c.creditStatus)}</td>
     <td>${c.suggestHold?`<span class="pill bad">يقترح إيقاف البيع الآجل</span><br><small>${esc(c.suggestReasons.join(" + "))}</small>`:"—"}</td>
     <td><button type="button" class="small ghost" data-edit-customer="${esc(c.code)}">تعديل</button>
         <button type="button" class="small danger" data-del-customer="${esc(c.code)}">حذف</button></td></tr>`).join("")
-    : `<tr><td colspan="15" class="empty">لا يوجد عملاء مطابقون لاختيارات البحث.</td></tr>`;
+    : `<tr><td colspan="16" class="empty">لا يوجد عملاء مطابقون لاختيارات البحث.</td></tr>`;
 
   const invRows = d.inv.filter(i=>(!fCust||i.customer===fCust)&&(!fBucket||i.bucket===fBucket)
       &&matches(i.id+" "+custName(i.customer)+" "+i.status+" "+i.bucket));
   $("tb-invoices").innerHTML = invRows.length ? invRows.map(i=>`<tr>
     <td class="num">${esc(i.id)}</td><td>${esc(custName(i.customer))}</td><td class="num">${fmtDate(i.issue)}</td>
     <td class="num">${fmtDate(i.due)}</td><td class="num">${money(i.amount)}</td><td class="num">${money(i.paid)}</td>
-    <td class="num">${money(i.balance)}</td><td class="num">${i.balance>0?i.overdueDays:"—"}</td>
+    <td class="num">${money(i.balance)}</td><td class="num">${fmtDate(i.expectedDate)}<br><small>${esc(i.expectedSource)}</small></td><td class="num">${i.balance>0?i.overdueDays:"—"}</td>
     <td>${pill(i.bucket)}</td><td>${pill(i.status)}</td>
     <td><button type="button" class="small ghost" data-edit-invoice="${esc(i.id)}">تعديل</button>
         <button type="button" class="small danger" data-del-invoice="${esc(i.id)}">حذف</button></td></tr>`).join("")
-    : `<tr><td colspan="11" class="empty">لا توجد فواتير مطابقة لاختيارات البحث.</td></tr>`;
+    : `<tr><td colspan="12" class="empty">لا توجد فواتير مطابقة لاختيارات البحث.</td></tr>`;
 
   const allocRows = state.allocations.filter(a=>(!fCust||a.customer===fCust)
       &&matches(a.receipt+" "+a.invoice+" "+custName(a.customer)+" "+(a.note||"")));
@@ -1752,7 +2037,7 @@ function render(){
     : '<tr><td colspan="9" class="empty">لا يوجد تواصل مسجل بعد.</td></tr>';
 
   $("tb-risk").innerHTML = d.cust.length ? [...d.cust].sort((a,b)=>b.riskScore-a.riskScore).map(c=>`<tr>
-    <td><b>${esc(c.name)}</b><br><small>${esc(c.code)}</small></td><td>${esc(c.group||"—")}</td>
+    <td><b>${esc(c.name)}</b><br><small>${esc(c.code)}</small></td><td>${esc(c.group||"—")}</td><td>${pill(c.segment||"يحتاج متابعة")}</td>
     <td class="num">${money(c.exposure)}</td><td class="num">${money(c.available)}</td>
     <td class="num">${pct(c.exposureUtil)}</td><td class="num">${money(c.overdue)}</td>
     <td class="num">${c.maxOverdueDays} يوم</td><td class="num">${c.brokenPromises}</td>
@@ -1760,7 +2045,7 @@ function render(){
     <td class="num">${c.avgDaysLate.toFixed(1)} يوم</td><td class="num">${pct(c.onTimeRate)}</td>
     <td><span class="pill ${["D","E"].includes(c.riskGrade)?"bad":c.riskGrade==="C"?"warn":"ok"}">${esc(c.riskGrade)} ${c.riskScore}</span></td>
     <td>${esc(c.riskAction)}</td></tr>`).join("")
-    : '<tr><td colspan="13" class="empty">لا يوجد عملاء بعد.</td></tr>';
+    : '<tr><td colspan="14" class="empty">لا يوجد عملاء بعد.</td></tr>';
 
   const maxForecast = Math.max(1,...d.forecast.weeks.map(w=>w.expected));
   $("forecast-bars").innerHTML = d.forecast.weeks.map(w=>`
@@ -1787,11 +2072,11 @@ function render(){
     ["فحص الفترة (يجب ان يكون صفرا)",money(pm.check)]]
     .map(x=>`<div class="check"><span>${esc(x[0])}</span><b>${esc(x[1])}</b></div>`).join("");
   $("tb-worklist").innerHTML=d.worklist.length?d.worklist.map((w,i)=>`<tr><td class="num">${i+1}</td>
-    <td><b>${esc(w.name)}</b><br><small>${esc(w.code)}</small></td><td>${esc(w.collector)}</td>
+    <td><b>${esc(w.name)}</b><br><small>${esc(w.code)}</small></td><td>${esc(w.collector)}</td><td>${pill(w.segment)}</td>
     <td class="num">${money(w.ar)}</td><td class="num">${money(w.overdue)}</td>
     <td class="num">${w.maxOverdueDays} يوم</td><td>${pill(w.riskGrade)}</td>
     <td class="num"><b>${w.score}</b></td><td>${esc(w.action)}</td></tr>`).join("")
-    :`<tr><td colspan="9" class="empty">لا توجد مستحقات مفتوحة.</td></tr>`;
+    :`<tr><td colspan="10" class="empty">لا توجد مستحقات مفتوحة.</td></tr>`;
   $("conc-note").textContent="اكبر 5 عملاء يمثلون "+pct(d.concentration.top5Share)
     +" من المستحقات و"+pct(d.concentration.top5OverdueShare)+" من المتاخر. كلما زاد التركز زاد اثر تاخر عميل واحد.";
   $("tb-conc").innerHTML=d.concentration.top5.map(c=>`<tr><td><b>${esc(c.name)}</b><br><small>${esc(c.code)}</small></td>
@@ -1804,6 +2089,52 @@ function render(){
     <td class="num">${money(t.invoiced)}</td><td class="num">${money(t.collected)}</td>
     <td class="num">${pct(t.ratio)}</td><td class="num">${money(t.endingAR)}</td></tr>`).join("")
     :`<tr><td colspan="5" class="empty">لا توجد حركات بعد.</td></tr>`;
+
+
+  $("v5-stats").innerHTML=[
+    ["خطط سداد نشطة",d.planStats.active+" بمبلغ "+money(d.planStats.total)],
+    ["مدفوع خطط السداد",money(d.planStats.paid)+" والمتبقي "+money(d.planStats.remaining)],
+    ["اقساط فائتة",money(d.planStats.missed)+" في "+d.planStats.missedCount+" خطة"],
+    ["توقع 13 اسبوعا متوقع",money(d.forecast13.weeks.reduce((s,w)=>s+w.expected,0))],
+    ["حالي عند التقييم بالتاريخ المتوقع",money(d.forecast13.current.expected)],
+    ["بعد الاسبوع 13 بالتاريخ المتوقع",money(d.forecast13.after.expected)],
+    ["عملاء عالي المخاطر",d.segments.find(x=>x.segment==="عالي المخاطر").customers+" بمستحقات "+money(d.segments.find(x=>x.segment==="عالي المخاطر").ar)],
+    ["لقطات شهرية",String(d.snapshots.length)]
+  ].map(x=>`<div class="check"><span>${esc(x[0])}</span><b>${esc(x[1])}</b></div>`).join("");
+  const planRows=d.paymentPlans.filter(x=>(!fCust||x.customer===fCust)
+      &&matches(x.id+" "+x.invoice+" "+custName(x.customer)+" "+x.owner+" "+x.derivedStatus));
+  $("tb-plans").innerHTML=planRows.length?planRows.map(x=>`<tr>
+    <td class="num">${esc(x.id)}</td><td>${esc(x.invoice)}<br><small>${esc(custName(x.customer))}</small></td>
+    <td class="num">${fmtDate(x.startDate)}</td><td class="num">${x.installments} كل ${x.intervalDays} يوما</td>
+    <td class="num">${money(x.amount)}</td><td class="num">${money(x.paid)}</td><td class="num">${money(x.remaining)}</td>
+    <td class="num">${money(x.dueToDate)}</td><td class="num"><b>${money(x.missed)}</b></td>
+    <td class="num">${x.nextDate?fmtDate(x.nextDate)+"<br>"+money(x.nextAmount):"—"}</td>
+    <td>${pill(x.derivedStatus)}</td><td>${esc(x.owner)}</td>
+    <td><button type="button" class="small ghost" data-edit-plan="${esc(x.id)}">تعديل</button>
+        <button type="button" class="small danger" data-del-plan="${esc(x.id)}">حذف</button></td></tr>`).join("")
+    :`<tr><td colspan="13" class="empty">لا توجد خطط سداد مطابقة لاختيارات البحث.</td></tr>`;
+  $("tb-forecast13").innerHTML=`<tr><td><b>حالي عند تاريخ التقييم او قبله</b></td><td class="num">—</td>
+      <td class="num">${fmtDate(state.asOf)}</td><td class="num"><b>${money(d.forecast13.current.contractual)}</b></td>
+      <td class="num"><b>${money(d.forecast13.current.expected)}</b></td><td class="num"><b>${money(d.forecast13.current.stress)}</b></td></tr>`
+    +d.forecast13.weeks.map(w=>`<tr><td class="num">الاسبوع ${w.week}</td><td class="num">${fmtDate(w.from)}</td>
+      <td class="num">${fmtDate(w.to)}</td><td class="num">${money(w.contractual)}</td>
+      <td class="num">${money(w.expected)}</td><td class="num">${money(w.stress)}</td></tr>`).join("")
+    +`<tr><td><b>بعد الاسبوع الثالث عشر</b></td><td class="num">${fmtDate(CollectionsLogic.addDays(state.asOf,92))}</td><td class="num">—</td>
+      <td class="num"><b>${money(d.forecast13.after.contractual)}</b></td><td class="num"><b>${money(d.forecast13.after.expected)}</b></td>
+      <td class="num"><b>${money(d.forecast13.after.stress)}</b></td></tr>
+     <tr><td colspan="3"><b>الاجمالي ويساوي رصيد المستحقات</b></td><td class="num"><b>${money(d.forecast13.totals.contractual)}</b></td>
+      <td class="num"><b>${money(d.forecast13.totals.expected)}</b></td><td class="num"><b>${money(d.forecast13.totals.stress)}</b></td></tr>`;
+  $("forecast13-note").textContent="هذا التوقع لارصدة الفواتير المفتوحة فقط، ولا يضيف وعود السداد مرة اخرى. سيناريو الضغط يضيف 14 يوما للفواتير المتاخرة او عملاء عالي المخاطر او درجة D او E، وهو سيناريو عرض لا يغير اي تاريخ محفوظ.";
+  $("tb-segments").innerHTML=d.segments.map(x=>`<tr><td>${pill(x.segment)}</td><td class="num">${x.customers}</td>
+    <td class="num">${money(x.ar)}</td><td class="num">${money(x.overdue)}</td><td>${esc(x.action)}</td></tr>`).join("");
+  $("tb-snapshots").innerHTML=d.snapshots.length?d.snapshots.map((x,idx)=>`<tr>
+    <td class="num">${esc(x.id)}</td><td class="num">${fmtDate(x.date)}</td><td class="num">${money(x.ar)}</td>
+    <td class="num">${idx?money(x.arDelta):"—"}</td><td class="num">${money(x.overdue)}</td>
+    <td class="num">${idx?money(x.overdueDelta):"—"}</td><td class="num">${pct(x.cei)}</td>
+    <td class="num">${idx?(x.ceiDelta*100).toFixed(1)+" نقطة":"—"}</td><td>${esc(x.note||"")}</td>
+    <td><button type="button" class="small ghost" data-edit-snapshot="${esc(x.id)}">تعديل</button>
+        <button type="button" class="small danger" data-del-snapshot="${esc(x.id)}">حذف</button></td></tr>`).join("")
+    :`<tr><td colspan="10" class="empty">لا توجد لقطات شهرية بعد.</td></tr>`;
 
   renderLock();
   const taskRows = state.tasks.filter(t=>(!fCust||t.customer===fCust)
@@ -1872,6 +2203,26 @@ $("form-contact").addEventListener("submit",e=>{e.preventDefault();const r=formD
   if(showErrors(CollectionsLogic.validateContact(r,state,exists?r.id:undefined)))return;
   upsert(state.contacts,"id",r); touchMode(); save(); render(); e.target.reset();});
 
+$("form-plan").addEventListener("submit",e=>{e.preventDefault();const r=formData(e.target);
+  r.id=r.id.trim(); r.amount=Number(r.amount); r.installments=Number(r.installments); r.intervalDays=Number(r.intervalDays);
+  const inv=state.invoices.find(i=>i.id===r.invoice); if(inv) r.customer=inv.customer;
+  const exists=state.paymentPlans.some(x=>x.id===r.id);
+  if(showErrors(CollectionsLogic.validatePaymentPlan(r,state,exists?r.id:undefined)))return;
+  upsert(state.paymentPlans,"id",r); touchMode(); save(); render(); e.target.reset();});
+$("form-snapshot").addEventListener("submit",e=>{e.preventDefault();const r=formData(e.target);
+  r.id=r.id.trim(); r.ar=Number(r.ar); r.overdue=Number(r.overdue); r.cei=Number(r.ceiPercent)/100; delete r.ceiPercent;
+  const exists=state.snapshots.some(x=>x.id===r.id);
+  if(showErrors(CollectionsLogic.validateSnapshot(r,state,exists?r.id:undefined)))return;
+  upsert(state.snapshots,"id",r); touchMode(); save(); render(); e.target.reset();});
+$("btn-snapshot").addEventListener("click",()=>{
+  let id="SNAP-"+state.asOf.slice(0,7), n=2;
+  while(state.snapshots.some(x=>x.id===id)) id="SNAP-"+state.asOf.slice(0,7)+"-"+(n++);
+  const snap=CollectionsLogic.makeSnapshot(state,id,state.asOf,"لقطة محسوبة عند تاريخ التقييم");
+  if(showErrors(CollectionsLogic.validateSnapshot(snap,state)))return;
+  state.snapshots.push(snap); touchMode(); audit("لقطة شهرية",id+" "+fmtDate(state.asOf)); save(); render();
+  msg("تم التقاط لقطة "+id+" عند "+fmtDate(state.asOf)+": مستحقات "+money(snap.ar)+" ومتاخر "+money(snap.overdue)+" وCEI "+pct(snap.cei)+".");
+});
+
 document.addEventListener("click",e=>{
   const b=e.target.closest("button"); if(!b) return;
   const ds=b.dataset;
@@ -1881,12 +2232,15 @@ document.addEventListener("click",e=>{
   if(ds.editTask) fillForm("form-task",state.tasks.find(t=>t.id===ds.editTask));
   if(ds.editDispute) fillForm("form-dispute",state.disputes.find(x=>x.id===ds.editDispute));
   if(ds.editContact) fillForm("form-contact",state.contacts.find(x=>x.id===ds.editContact));
+  if(ds.editPlan) fillForm("form-plan",state.paymentPlans.find(x=>x.id===ds.editPlan));
+  if(ds.editSnapshot){ const x=state.snapshots.find(y=>y.id===ds.editSnapshot);
+    if(x) fillForm("form-snapshot",{...x,ceiPercent:Math.round(x.cei*10000)/100}); }
   if(ds.editAlloc!==undefined){editingAlloc=Number(ds.editAlloc);fillForm("form-allocation",state.allocations[editingAlloc]);}
-  if(ds.delCustomer){ if(state.invoices.some(i=>i.customer===ds.delCustomer)||state.contacts.some(x=>x.customer===ds.delCustomer)){alert("لا يمكن حذف هذا العميل لأن له فواتير أو سجل تواصل. احذفها أولا إن كنت متأكدا.");return;}
+  if(ds.delCustomer){ if(state.invoices.some(i=>i.customer===ds.delCustomer)||state.contacts.some(x=>x.customer===ds.delCustomer)||state.paymentPlans.some(x=>x.customer===ds.delCustomer)){alert("لا يمكن حذف هذا العميل لأن له فواتير أو سجل تواصل أو خطط سداد. احذفها أولا إن كنت متأكدا.");return;}
     if(confirm("حذف هذا العميل؟")){state.customers=state.customers.filter(c=>c.code!==ds.delCustomer);save();render();} }
   if(ds.delInvoice){ const inv0=state.invoices.find(i=>i.id===ds.delInvoice);
     if(inv0&&guardLocked(inv0.issue,"فاتورة في شهر مغلق"))return;
-    if(state.allocations.some(a=>a.invoice===ds.delInvoice)||state.disputes.some(x=>x.invoice===ds.delInvoice)){alert("لا يمكن حذف هذه الفاتورة لأن لها تحصيلات موزعة عليها أو اعتراضات مسجلة. عالجها أولا.");return;}
+    if(state.allocations.some(a=>a.invoice===ds.delInvoice)||state.disputes.some(x=>x.invoice===ds.delInvoice)||state.paymentPlans.some(x=>x.invoice===ds.delInvoice)){alert("لا يمكن حذف هذه الفاتورة لأن لها تحصيلات موزعة عليها أو اعتراضات أو خطط سداد مسجلة. عالجها أولا.");return;}
     if(confirm("حذف هذه الفاتورة؟")){state.invoices=state.invoices.filter(i=>i.id!==ds.delInvoice);save();render();} }
   if(ds.delAlloc!==undefined){ const a0=state.allocations[Number(ds.delAlloc)];
     if(a0&&guardLocked(a0.date,"تحصيل في شهر مغلق"))return;
@@ -1896,6 +2250,8 @@ document.addEventListener("click",e=>{
   if(ds.delTask&&confirm("حذف هذه المهمة؟")){state.tasks=state.tasks.filter(t=>t.id!==ds.delTask);save();render();}
   if(ds.delDispute&&confirm("حذف هذا الاعتراض؟")){state.disputes=state.disputes.filter(x=>x.id!==ds.delDispute);save();render();}
   if(ds.delContact&&confirm("حذف سجل التواصل هذا؟")){state.contacts=state.contacts.filter(x=>x.id!==ds.delContact);save();render();}
+  if(ds.delPlan&&confirm("حذف خطة السداد هذه؟ لن يتغير رصيد الفاتورة.")){state.paymentPlans=state.paymentPlans.filter(x=>x.id!==ds.delPlan);save();render();}
+  if(ds.delSnapshot&&confirm("حذف اللقطة الشهرية هذه؟")){state.snapshots=state.snapshots.filter(x=>x.id!==ds.delSnapshot);save();render();}
 });
 ["cei-from","cei-to"].forEach(id=>$(id).addEventListener("change",render));
 $("btn-draft").addEventListener("click",()=>{
@@ -1946,7 +2302,7 @@ function showImportPreview(rows,name){
   pendingImportName=name;
   try{ pendingImport = CollectionsLogic.importPreview(rows,state); }
   catch(err){ msg("لم يتم الاستيراد: "+err.message); return; }
-  const r=pendingImport, kinds={customer:"عميل",invoice:"فاتورة",allocation:"مبلغ تحصيل موزع على فاتورة",promise:"وعد سداد",task:"مهمة",dispute:"اعتراض",contact:"تواصل"};
+  const r=pendingImport, kinds={customer:"عميل",invoice:"فاتورة",allocation:"مبلغ تحصيل موزع على فاتورة",promise:"وعد سداد",task:"مهمة",dispute:"اعتراض",contact:"تواصل",payment_plan:"خطة سداد",snapshot:"لقطة شهرية"};
   let html = `<h3>معاينة الاستيراد — ${esc(name)}</h3><p>عدد الصفوف الصحيحة الجاهزة للإضافة: <strong>${r.accepted.length}</strong>`
     + ` · وعدد الصفوف غير الصحيحة: <strong>${r.rejected.length}</strong>. ستتخطى الصفوف غير الصحيحة، ولن تضاف أي بيانات قبل أن تؤكد الاستيراد.</p>`;
   if(r.accepted.length) html += '<div class="table-scroll"><table style="min-width:640px"><thead><tr><th>رقم الصف في الملف</th><th>نوع السجل</th><th>الكود</th><th>العميل</th><th>المبلغ</th></tr></thead><tbody>'
@@ -1970,6 +2326,8 @@ $("btn-apply-import").addEventListener("click",()=>{
     else if(x.kind==="promise") state.promises.push(x.data);
     else if(x.kind==="dispute") state.disputes.push(x.data);
     else if(x.kind==="contact") state.contacts.push(x.data);
+    else if(x.kind==="payment_plan") state.paymentPlans.push(x.data);
+    else if(x.kind==="snapshot") state.snapshots.push(x.data);
     else state.tasks.push(x.data);
   });
   if(state.mode==="empty") state.mode="real";
@@ -2227,7 +2585,7 @@ $("btn-reset").addEventListener("click",()=>{
   msg("تم تحميل بيانات SAMPLE التجريبية. هذه أسماء وأرقام خيالية للتجربة فقط.");
 });
 $("btn-clear").addEventListener("click",()=>{
-  if(!confirm("مسح كل العملاء والفواتير والتحصيلات ووعود السداد والمهام والاعتراضات وسجل التواصل والشهور المغلقة، والبدء بصفحة فارغة؟ نزل نسخة احتياطية JSON أولا إذا كنت تحتاج إلى بياناتك.")) return;
+  if(!confirm("مسح كل العملاء والفواتير والتحصيلات ووعود السداد والمهام والاعتراضات وسجل التواصل وخطط السداد واللقطات الشهرية والشهور المغلقة، والبدء بصفحة فارغة؟ نزل نسخة احتياطية JSON أولا إذا كنت تحتاج إلى بياناتك.")) return;
   const typed=prompt("للتأكيد مرة ثانية، اكتب كلمة «مسح» بالضبط:");
   if(typed!=="مسح"){ msg("لم يتم المسح لأن كلمة التأكيد غير صحيحة."); return; }
   state=CollectionsLogic.emptyState(state.asOf); editingAlloc=null; save(); render();

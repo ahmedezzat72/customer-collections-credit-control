@@ -2,7 +2,7 @@
 """Tests for the customer collections & credit control suite (SAMPLE data).
 
 Verifies: seed KPIs reconcile across web/Excel/CSV/preview, zero-difference
-checks, Excel formulas/RTL/print setup, responsive + no-CDN web requirements,
+checks, English Excel formulas/detail-before-summary/print setup, responsive + no-CDN web requirements,
 and JavaScript syntax (when node is available).
 """
 import csv
@@ -58,7 +58,9 @@ check("web counts", len(seed["customers"]) == EXP["customers"]
       and len(seed["invoices"]) == EXP["invoices"]
       and len(seed["allocations"]) == EXP["allocations"]
       and len(seed["promises"]) == 8 and len(seed["tasks"]) == 8
-      and len(seed["disputes"]) == 5 and len(seed["contacts"]) == 6)
+      and len(seed["disputes"]) == 5 and len(seed["contacts"]) == 6
+      and len(seed["paymentPlans"]) == 3 and len(seed["snapshots"]) == 2
+      and all(c.get("segment") for c in seed["customers"]))
 
 paid = defaultdict(float)
 for a in seed["allocations"]:
@@ -171,15 +173,17 @@ check("csv buckets reconcile",
 # ---------------------------------------------------------------- Excel
 from openpyxl import load_workbook
 wb = load_workbook(ROOT / "customer-collections-credit-control.xlsx")
-check("excel 17 sheets v4 home first guide last", len(wb.sheetnames) == 17
-      and wb.sheetnames[0] == "الرئيسية"
-      and wb.sheetnames[-1] == "دليل الاستخدام والفحوص", str(wb.sheetnames))
-for _sh in ["كشف حساب عميل", "أداء مسؤولي التحصيل", "إغلاق الشهر وسجل الإجراءات",
-            "مراحل التذكير والمتابعة", "اعتراضات العملاء والخصومات", "سجل التواصل",
-            "فحص الائتمان والمخاطر", "المبالغ المتوقع تحصيلها"]:
+EXPECTED_SHEETS = ["Home","Settings","Customers","Invoices","Allocations","Promises","Tasks",
+  "Customer Statement","Reminder Ladder","Disputes","Contact Log","Credit Risk","Payment Plans",
+  "Plan Installments","Forecast 4 Weeks","Forecast 13 Weeks","Snapshots","Efficiency Concentration",
+  "Collector Performance","Month Lock Audit","Summary","Guide"]
+check("excel 22 English sheets v5 home first summary before guide",
+      wb.sheetnames == EXPECTED_SHEETS and wb.sheetnames[-2:] == ["Summary","Guide"],
+      str(wb.sheetnames))
+for _sh in EXPECTED_SHEETS:
     check(f"excel sheet {_sh}", _sh in wb.sheetnames)
-check("excel all sheets RTL",
-      all(wb[s].sheet_view.rightToLeft for s in wb.sheetnames))
+check("excel English LTR sheets",
+      all(not wb[s].sheet_view.rightToLeft for s in wb.sheetnames))
 check("excel print A4 + fitToWidth on all sheets",
       all(str(wb[s].page_setup.paperSize) == str(wb[s].PAPERSIZE_A4)
           and wb[s].page_setup.fitToWidth == 1
@@ -189,6 +193,7 @@ formulas = [c.value for ws in wb.worksheets for row in ws.iter_rows() for c in r
             if isinstance(c.value, str) and c.value.startswith("=")]
 check("excel SUMIFS used", any("SUMIFS" in f for f in formulas))
 check("excel COUNTIFS used", any("COUNTIFS" in f for f in formulas))
+check("excel SUMPRODUCT MAX used", any("SUMPRODUCT(MAX" in f for f in formulas))
 check("excel INDEX/MATCH used", any("INDEX" in f and "MATCH" in f for f in formulas))
 check("excel many guarded spare-row formulas", len(formulas) > 400, str(len(formulas)))
 
@@ -198,24 +203,24 @@ check("excel yellow inputs + blue formulas",
       any(str(f).endswith("FFF2CC") for f in fills)
       and any(str(f).endswith("DDEBF7") for f in fills))
 
-dash = wb["لوحة المؤشرات"]
-check("excel as-of cell", str(dash["B4"].value)[:10] == "2026-12-26")
+dash = wb["Settings"]
+check("excel as-of cell", str(dash["B3"].value)[:10] == "2026-12-26")
 check("excel DSO period cell", dash["B5"].value == 138)
-inv_ws = wb["الفواتير وفترات التأخير"]
-seed_amounts = [inv_ws.cell(r, 6).value for r in range(4, 28)]
+inv_ws = wb["Invoices"]
+seed_amounts = [inv_ws.cell(r, 7).value for r in range(4, 28)]
 check("excel invoice seed matches web",
       seed_amounts == [i["amount"] for i in seed["invoices"]])
-alloc_ws = wb["التحصيلات وتوزيعها"]
+alloc_ws = wb["Allocations"]
 check("excel allocation seed matches web",
       [alloc_ws.cell(r, 5).value for r in range(4, 19)]
       == [a["amount"] for a in seed["allocations"]])
 check("excel spare invoice row has formulas",
-      isinstance(inv_ws.cell(82, 8).value, str) and inv_ws.cell(82, 8).value.startswith("="))
+      isinstance(inv_ws.cell(83, 8).value, str) and inv_ws.cell(83, 8).value.startswith("="))
 check("excel data validations present",
       sum(len(ws.data_validations.dataValidation) for ws in wb.worksheets) >= 8)
 check("excel home links + back links",
-      sum(1 for row in wb["الرئيسية"].iter_rows() for c in row if c.hyperlink) >= 15
-      and all(any(c.hyperlink and "الرئيسية" in str(c.hyperlink.location or c.hyperlink.target or "")
+      sum(1 for row in wb["Home"].iter_rows() for c in row if c.hyperlink) >= 21
+      and all(any(c.hyperlink and "Home" in str(c.hyperlink.location or c.hyperlink.target or "")
                   for row in wb[sh].iter_rows() for c in row)
               for sh in wb.sheetnames[1:]))
 check("excel freeze panes + filters",
@@ -258,7 +263,7 @@ for token, label in [
 ]:
     check(f"v2 html: {label}", token in html)
 for token, label in [
-    ("الإصدار الرابع", "v4 badge"), ("periodMetrics", "CEI logic"), ("tb-worklist", "worklist"), ("tb-conc", "concentration"), ("tb-trend", "trend"), ("btn-draft", "reminder draft"), ("مسودة تذكير جاهزة للنسخ", "draft label"), ("مراحل التذكير والمتابعة", "cadence section"),
+    ("الإصدار الخامس", "v5 badge"), ("periodMetrics", "CEI logic"), ("tb-worklist", "worklist"), ("tb-conc", "concentration"), ("tb-trend", "trend"), ("btn-draft", "reminder draft"), ("مسودة تذكير جاهزة للنسخ", "draft label"), ("مراحل التذكير والمتابعة", "cadence section"),
     ("tb-cadence", "cadence table"), ("btn-cadence-tasks", "cadence tasks"),
     ("اعتراضات العملاء والخصومات", "disputes section"), ("form-dispute", "dispute form"),
     ("سجل التواصل", "contacts section"), ("form-contact", "contact form"),
@@ -271,6 +276,15 @@ for token, label in [
     ("التطبيق لا يرسل أي رسائل", "no sending claim"),
 ]:
     check(f"v4 html: {label}", token in html)
+for token, label in [
+    ("خطط السداد بالاقساط", "payment plans section"), ("form-plan", "plan form"),
+    ("توقع ارصدة الفواتير المفتوحة 13 اسبوعا", "13-week forecast"),
+    ("اللقطات الشهرية", "snapshots"), ("form-snapshot", "snapshot form"),
+    ("btn-snapshot", "snapshot capture"), ("شريحة المتابعة", "follow-up segment"),
+    ("تاريخ الدفع المتوقع", "expected payment date"), ("makeSnapshot", "snapshot logic"),
+    ("validatePaymentPlan", "plan validation"), ("validateSnapshot", "snapshot validation"),
+]:
+    check(f"v5 html: {label}", token in html)
 check("v2 html: no CDN at all", "cdn" not in html.lower() and "exceljs" not in html.lower())
 check("v2 html: no shadda", "\u0651" not in html)
 
@@ -372,8 +386,9 @@ const orphan = JSON.parse(JSON.stringify(st));
 orphan.invoices.push({id:"INV-Z",customer:"ZZ",issue:"2026-01-01",due:"2026-01-02",amount:10});
 assert.throws(()=>L.restoreBackup({state:orphan}), /غير معروف/);
 /* v3 cadence / disputes / forecast / credit / risk */
-assert.strictEqual(d.cadence.filter(x=>!x.suppressed).length, 7);
-assert.strictEqual(d.cadence.filter(x=>x.suppressed).length, 7);
+assert.strictEqual(d.cadence.filter(x=>!x.suppressed).length, 6);
+assert.strictEqual(d.cadence.filter(x=>x.suppressed).length, 8);
+assert.ok(d.cadence.find(x=>x.invoice==="INV-1015").suppressReasons.some(r=>r.includes("خطة سداد نشطة")));
 assert.strictEqual(d.cadence.find(x=>x.invoice==="INV-1016").stage, "إشعار رسمي");
 assert.ok(d.cadence.find(x=>x.invoice==="INV-1009").suppressReasons.some(r=>r.includes("اعتراض مفتوح")));
 assert.ok(d.cadence.find(x=>x.invoice==="INV-1014").suppressReasons.some(r=>r.includes("موقوف")));
@@ -401,11 +416,11 @@ const v2state = JSON.parse(JSON.stringify(seed));
 delete v2state.disputes; delete v2state.contacts;
 v2state.customers.forEach(c=>{delete c.group; delete c.pendingExposure; delete c.reminders;});
 const v2restored = L.restoreBackup({app:"customer-collections-credit-control",version:2,state:v2state});
-assert.strictEqual(v2restored.version, 4);
+assert.strictEqual(v2restored.version, 5);
 assert.deepStrictEqual(v2restored.disputes, []); assert.deepStrictEqual(v2restored.contacts, []);
 assert.strictEqual(v2restored.customers[0].pendingExposure, 0);
 assert.strictEqual(v2restored.customers[0].reminders, "مفعلة");
-assert.strictEqual(L.makeBackup(st).version, 4);
+assert.strictEqual(L.makeBackup(st).version, 5);
 /* v4 CEI / ADD / worklist / concentration / trend / draft */
 const pm = L.periodMetrics(st, "2026-12-01", st.asOf);
 assert.strictEqual(pm.check, 0);
@@ -431,17 +446,20 @@ assert.deepStrictEqual(imp3.accepted.map(x=>x.kind), ["dispute","contact"]);
 assert.deepStrictEqual(imp3.rejected.map(x=>x.row), [3]);
 /* formatted Excel export + unified CSV roundtrip */
 const sheets = L.exportSheets(st);
-assert.strictEqual(sheets.length, 19);
+assert.strictEqual(sheets.length, 25);
 assert.strictEqual(sheets[0].name, "بيانات للاستيراد");
 assert.ok(sheets.some(s=>s.name==="كشوف العملاء"));
 assert.ok(sheets.some(s=>s.name==="مراحل التذكير والمتابعة") && sheets.some(s=>s.name==="اعتراضات العملاء والخصومات")
-  && sheets.some(s=>s.name==="فحص الائتمان والمخاطر") && sheets.some(s=>s.name==="المبالغ المتوقع تحصيلها"));
+  && sheets.some(s=>s.name==="فحص الائتمان والمخاطر") && sheets.some(s=>s.name==="المبالغ المتوقع تحصيلها")
+  && sheets.some(s=>s.name==="خطط السداد بالاقساط") && sheets.some(s=>s.name==="توقع التحصيل 13 اسبوعا")
+  && sheets.some(s=>s.name==="اللقطات الشهرية"));
+assert.deepStrictEqual(sheets.slice(-3).map(s=>s.name), ["ملخص","الفحوص","دليل الاستخدام"]);
 const xml = L.buildExcelXml(sheets);
 assert.ok(xml.includes("<Workbook") && xml.includes("كشوف العملاء") && !xml.includes("cdn"));
 const csvRows = L.unifiedCsv(st);
 const reimp = L.importPreview(csvRows, L.emptyState("2026-12-26"));
 assert.strictEqual(reimp.rejected.length, 0, JSON.stringify(reimp.rejected));
-assert.strictEqual(reimp.accepted.length, 8+24+15+8+8+5+6);
+assert.strictEqual(reimp.accepted.length, 8+24+15+8+8+5+6+3+2);
 
 /* dates DD/MM/YYYY + import formats + real round trip */
 assert.strictEqual(L.fmtDateDMY("2026-12-01"), "01/12/2026");
@@ -469,7 +487,8 @@ assert.ok(csvRows.flat().includes("01/12/2026"), "CSV dates are DD/MM/YYYY");
 assert.ok(!csvRows.flat().some(v=>typeof v==="string" && /^\d{4}-\d{2}-\d{2}$/.test(v)), "no ISO dates in CSV export");
 const rt = L.emptyState("2026-12-26");
 reimp.accepted.forEach(x=>{({customer:rt.customers,invoice:rt.invoices,allocation:rt.allocations,
-  promise:rt.promises,task:rt.tasks,dispute:rt.disputes,contact:rt.contacts})[x.kind].push(x.data);});
+  promise:rt.promises,task:rt.tasks,dispute:rt.disputes,contact:rt.contacts,
+  payment_plan:rt.paymentPlans,snapshot:rt.snapshots})[x.kind].push(x.data);});
 const rd = L.deriveState(rt);
 assert.strictEqual(rd.invoiced, 958100); assert.strictEqual(rd.receipts, 342900);
 assert.strictEqual(rd.ar, 615200); assert.strictEqual(rd.overdue, 278700);
@@ -480,7 +499,46 @@ const picked = L.pickImportRows(sheets.map(s=>[["عنوان"]].concat(s.rows)));
 assert.deepStrictEqual(picked[1].slice(0,2), ["record_type","code"]);
 const xlImp = L.importPreview(picked, L.emptyState("2026-12-26"));
 assert.strictEqual(xlImp.rejected.length, 0, JSON.stringify(xlImp.rejected));
-assert.strictEqual(xlImp.accepted.length, 74);
+assert.strictEqual(xlImp.accepted.length, 79);
+
+/* v5 plans, expected dates, 13-week scenarios, segments, snapshots */
+assert.strictEqual(st.version, 5);
+assert.deepStrictEqual(d.paymentPlans.map(x=>[x.id,x.paid,x.remaining,x.dueToDate,x.missed]),
+  [["PP-001",0,14200,7100,7100],["PP-002",18000,22000,20000,2000],["PP-003",11000,19000,10000,0]]);
+assert.deepStrictEqual([d.planStats.active,d.planStats.total,d.planStats.paid,d.planStats.remaining,d.planStats.missed],
+  [3,84200,29000,55200,9100]);
+assert.strictEqual(d.paymentPlans[0].schedule.reduce((s,r)=>s+r.amount,0), 14200);
+assert.strictEqual(d.inv.find(i=>i.id==="INV-1002").expectedDate, "2027-01-17");
+assert.strictEqual(d.inv.find(i=>i.id==="INV-1001").expectedSource, "تاريخ متوقع مدخل يدويا");
+assert.deepStrictEqual(d.forecast13.current, {contractual:278700,expected:209700,stress:199700});
+assert.deepStrictEqual(d.forecast13.weeks.slice(0,2).map(w=>[w.contractual,w.expected,w.stress]),
+  [[78000,54000,30000],[90500,103250,84750]]);
+assert.deepStrictEqual(d.forecast13.totals, {contractual:615200,expected:615200,stress:615200});
+assert.deepStrictEqual(d.forecast13.checks, [0,0,0]);
+assert.deepStrictEqual(d.segments.map(x=>[x.segment,x.customers,x.ar]),
+  [["منتظم",2,237500],["يحتاج متابعة",3,209250],["عالي المخاطر",2,131700],["جديد",1,36750]]);
+assert.strictEqual(d.snapshots[1].arDelta, 184150);
+assert.strictEqual(d.snapshots[1].overdueDelta, 156250);
+const snapNow = L.makeSnapshot(st, "SNAP-2026-12", "2026-12-26", "");
+assert.deepStrictEqual([snapNow.ar,snapNow.overdue], [615200,278700]);
+assert.ok(Math.abs(snapNow.cei-0.299) < 0.001);
+assert.ok(L.validatePaymentPlan({id:"PP-001",invoice:"INV-1001",startDate:"bad",amount:999999,
+  installments:0,intervalDays:9,status:"؟",owner:""}, st).length >= 6);
+assert.ok(L.validateSnapshot({id:"SNAP-2026-10",date:"bad",ar:10,overdue:20,cei:3}, st).length >= 4);
+const imp5 = L.importPreview(L.parseCSV([
+ "record_type,id,customer,invoice,start_date,amount,installments,interval_days,status,owner,date,ar,overdue,cei,segment,expected_date",
+ "payment_plan,PP-100,C001,INV-1001,01/01/2027,12000,3,14,نشطة,سارة,,,,,,",
+ "payment_plan,PP-101,C002,INV-1001,01/01/2027,12000,3,14,نشطة,سارة,,,,,,",
+ "snapshot,SNAP-2026-12,,,,,,,,,26/12/2026,615200,278700,29.9,,"
+].join("\n")), st);
+assert.deepStrictEqual(imp5.accepted.map(x=>x.kind), ["payment_plan","snapshot"]);
+assert.deepStrictEqual(imp5.rejected.map(x=>x.row), [3]);
+assert.ok(Math.abs(imp5.accepted[1].data.cei-0.299) < 0.001);
+const legacy5 = L.migrateState({asOf:"2026-12-26",customers:[{code:"C1",name:"x",collector:"y",terms:30,limit:100,creditStatus:"نشط"}],
+  invoices:[{id:"I1",customer:"C1",issue:"2026-12-01",due:"2026-12-31",amount:100}],allocations:[],promises:[],tasks:[]});
+assert.strictEqual(legacy5.version, 5); assert.deepStrictEqual(legacy5.paymentPlans, []);
+assert.deepStrictEqual(legacy5.snapshots, []); assert.strictEqual(legacy5.customers[0].segment, "يحتاج متابعة");
+assert.strictEqual(legacy5.invoices[0].expectedDate, "");
 /* old wording migrates */
 const oldSt = L.migrateState({asOf:"2026-12-26",
   customers:[{code:"C1",name:"x",collector:"y",terms:30,limit:100,creditStatus:"محجوب"},
@@ -496,7 +554,7 @@ console.log("NODE_LOGIC_OK");
     with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False, encoding="utf-8") as fh:
         fh.write(node_test); tmp = fh.name
     r = subprocess.run([node, tmp], capture_output=True, text=True)
-    check("v4 Node logic cadence/disputes/forecast/credit/CEI/worklist/draft/import/backup",
+    check("v5 Node logic plans/forecast13/segments/snapshots/cadence/credit/CEI/import/backup",
           r.returncode == 0 and "NODE_LOGIC_OK" in r.stdout,
           (r.stdout + r.stderr)[:600])
 
@@ -505,7 +563,7 @@ check("sample csv dates DD/MM/YYYY",
       all(re.fullmatch(r"\d{2}/\d{2}/\d{4}", r["issue_date"]) and
           re.fullmatch(r"\d{2}/\d{2}/\d{4}", r["due_date"]) for r in rows))
 check("workbook date cells dd/mm/yyyy",
-      dash["B4"].number_format == "dd/mm/yyyy"
+      dash["B3"].number_format == "dd/mm/yyyy"
       and inv_ws.cell(4, 4).number_format == "dd/mm/yyyy")
 check("no shadda in readme/preview/sample",
       "\u0651" not in readme and "\u0651" not in preview)
@@ -524,45 +582,52 @@ if soffice:
         if out.is_file():
             from openpyxl import load_workbook as _lw
             calc = _lw(out, data_only=True)
-            dash_c = calc["لوحة المؤشرات"]
-            check("LibreOffice KPIs", dash_c["B8"].value == 958100
-                  and dash_c["B9"].value == 342900 and dash_c["B10"].value == 615200
-                  and dash_c["B11"].value == 278700
-                  and abs(dash_c["B15"].value - 88.6) < 0.15,
-                  str([dash_c[c].value for c in ("B8","B9","B10","B11","B15")]))
-            zero_vals = [dash_c.cell(rr, 2).value for rr in range(35, 44)]
-            check("LibreOffice 9 zero checks", all(
+            dash_c = calc["Summary"]
+            check("LibreOffice KPIs", dash_c["B6"].value == 958100
+                  and dash_c["B7"].value == 342900 and dash_c["B4"].value == 615200
+                  and dash_c["B5"].value == 278700
+                  and abs(dash_c["B9"].value - 88.6) < 0.15,
+                  str([dash_c[c].value for c in ("B6","B7","B4","B5","B9")]))
+            zero_vals = [dash_c.cell(rr, 2).value for rr in range(25, 37)]
+            check("LibreOffice 12 zero checks", all(
                 isinstance(v, (int, float)) and abs(v) < 0.01 for v in zero_vals),
                 str(zero_vals))
-            stmt_ws = calc["كشف حساب عميل"]
+            stmt_ws = calc["Customer Statement"]
             check("LibreOffice statement C001",
-                  stmt_ws["B6"].value == 22000 and stmt_ws["B9"].value == 76500,
-                  str([stmt_ws["B6"].value, stmt_ws["B9"].value]))
-            perf = calc["أداء مسؤولي التحصيل"]
+                  stmt_ws["B5"].value == 22000 and stmt_ws["B8"].value == 76500,
+                  str([stmt_ws["B5"].value, stmt_ws["B8"].value]))
+            perf = calc["Collector Performance"]
             check("LibreOffice collector AR sums to AR",
                   sum(perf.cell(rr, 6).value or 0 for rr in range(4, 7)) == 615200)
             errors = [c.value for ws in calc.worksheets for row in ws.iter_rows()
                       for c in row if isinstance(c.value, str)
                       and c.value.startswith("#")]
-            home_c = calc["الرئيسية"]
+            home_c = calc["Home"]
             check("LibreOffice home KPIs", home_c["B4"].value == 615200
-                  and home_c["B6"].value == 2 and home_c["B7"].value == 212500,
+                  and home_c["B6"].value == 9100 and home_c["B7"].value == 405500,
                   str([home_c[c].value for c in ("B4", "B6", "B7")]))
-            fc = calc["المبالغ المتوقع تحصيلها"]
+            fc = calc["Forecast 4 Weeks"]
             check("LibreOffice forecast", fc["F4"].value == 117000
                   and fc["F5"].value == 95500 and fc["F8"].value == 212500
-                  and fc["F10"].value == 209700,
-                  str([fc[c].value for c in ("F4", "F5", "F8", "F10")]))
-            cc_ws = calc["فحص الائتمان والمخاطر"]
-            check("LibreOffice credit check", cc_ws["B9"].value == 150000
-                  and cc_ws["B11"].value == -20000
-                  and cc_ws["B14"].value == "يقترح إيقاف البيع الآجل",
-                  str([cc_ws[c].value for c in ("B9", "B11", "B14")]))
-            cad_ws = calc["مراحل التذكير والمتابعة"]
+                  and fc["F9"].value == 209700,
+                  str([fc[c].value for c in ("F4", "F5", "F8", "F9")]))
+            cc_ws = calc["Credit Risk"]
+            check("LibreOffice credit check", cc_ws["B10"].value == 150000
+                  and cc_ws["B12"].value == -20000
+                  and cc_ws["B15"].value == "Suggest Credit Hold",
+                  str([cc_ws[c].value for c in ("B10", "B12", "B15")]))
+            cad_ws = calc["Reminder Ladder"]
             check("LibreOffice cadence active/suppressed",
-                  sum(1 for rr in range(4, 46) if cad_ws.cell(rr, 10).value == "يحتاج إلى متابعة") == 7
-                  and sum(1 for rr in range(4, 46)
-                          if cad_ws.cell(rr, 10).value == "متوقف مؤقتا") == 7)
+                  sum(1 for rr in range(4, 84) if cad_ws.cell(rr, 9).value == "Action Needed") == 6
+                  and sum(1 for rr in range(4, 84)
+                          if cad_ws.cell(rr, 9).value == "Paused") == 8)
+            plans_ws = calc["Payment Plans"]; f13_ws = calc["Forecast 13 Weeks"]
+            check("LibreOffice payment plans", plans_ws["P4"].value == 7100
+                  and plans_ws["P5"].value == 2000 and plans_ws["P6"].value == 0
+                  and plans_ws["S6"].value == "Active - Current")
+            check("LibreOffice forecast 13 reconciles", f13_ws["D19"].value == 615200
+                  and f13_ws["E19"].value == 615200 and f13_ws["F19"].value == 615200
+                  and f13_ws["E5"].value == 54000)
             check("LibreOffice no formula errors", not errors, str(errors[:5]))
 else:
     print("  skip LibreOffice recalc (not available)")

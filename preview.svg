@@ -15,19 +15,19 @@
   <rect x="880" y="48" width="272" height="42" rx="21" fill="url(#rose)"/>
   <text x="1016" y="76" text-anchor="middle" font-family="Segoe UI, Tahoma, Arial, sans-serif" font-size="19" font-weight="700" fill="#ffffff">SAMPLE — بيانات تجريبية</text>
 
-  <text x="1152" y="150" text-anchor="end" font-family="Segoe UI, Tahoma, Arial, sans-serif" font-size="52" font-weight="800" fill="#ffffff">تحصيل العملاء والتحكم الائتماني</text>
-  <text x="1152" y="194" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="24" fill="#d9d2ee">Customer Collections &amp; Credit Control v3 — Reminder Ladder · Disputes · Credit Check · Forecast</text>
+  <text x="1152" y="150" text-anchor="end" font-family="Segoe UI, Tahoma, Arial, sans-serif" font-size="52" font-weight="800" fill="#ffffff">تحصيل العملاء ومتابعة حدود الائتمان</text>
+  <text x="1152" y="194" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="24" fill="#d9d2ee">Customer Collections and Credit Limits v5 — Payment Plans, 13-Week Forecast, Snapshots</text>
 
   <!-- KPI cards (SAMPLE seed values) -->
   <g font-family="Segoe UI, Tahoma, Arial, sans-serif">
     <rect x="884" y="228" width="268" height="118" rx="18" fill="#fffdfb"/>
     <rect x="884" y="228" width="268" height="8" rx="4" fill="#b76e79"/>
-    <text x="1128" y="268" text-anchor="end" font-size="19" font-weight="700" fill="#6f6885">رصيد العملاء AR</text>
+    <text x="1128" y="268" text-anchor="end" font-size="19" font-weight="700" fill="#6f6885">رصيد مستحقات العملاء</text>
     <text x="1128" y="314" text-anchor="end" font-size="37" font-weight="800" fill="#2b2350">615,200 ج.م</text>
 
     <rect x="596" y="228" width="268" height="118" rx="18" fill="#fffdfb"/>
     <rect x="596" y="228" width="268" height="8" rx="4" fill="#3d348b"/>
-    <text x="840" y="268" text-anchor="end" font-size="19" font-weight="700" fill="#6f6885">المتأخر عن الاستحقاق</text>
+    <text x="840" y="268" text-anchor="end" font-size="19" font-weight="700" fill="#6f6885">المبلغ المتأخر</text>
     <text x="840" y="314" text-anchor="end" font-size="37" font-weight="800" fill="#2b2350">278,700 ج.م</text>
 
     <rect x="308" y="228" width="268" height="118" rx="18" fill="#fffdfb"/>
@@ -37,34 +37,34 @@
 
     <rect x="48" y="228" width="240" height="118" rx="18" fill="#fffdfb"/>
     <rect x="48" y="228" width="240" height="8" rx="4" fill="#3d348b"/>
-    <text x="264" y="268" text-anchor="end" font-size="19" font-weight="700" fill="#6f6885">DSO</text>
+    <text x="264" y="268" text-anchor="end" font-size="19" font-weight="700" fill="#6f6885">متوسط أيام التحصيل</text>
     <text x="264" y="314" text-anchor="end" font-size="37" font-weight="800" fill="#2b2350">88.6 يوم</text>
   </g>
 
-  <!-- Aging bars (SAMPLE seed, as of 2026-12-26) -->
+  <!-- Aging bars (SAMPLE seed, as of 26/12/2026) -->
   <g font-family="Segoe UI, Tahoma, Arial, sans-serif" font-size="19">
-    <text x="1152" y="392" text-anchor="end" font-size="22" font-weight="800" fill="#ffffff">أعمار الذمم عند 2026-12-26</text>
-    <text x="1152" y="430" text-anchor="end" fill="#efe9f7">جاري (غير مستحق)</text>
+    <text x="1152" y="392" text-anchor="end" font-size="22" font-weight="800" fill="#ffffff">المستحقات حسب فترة التأخير في 26/12/2026</text>
+    <text x="1152" y="430" text-anchor="end" fill="#efe9f7">لم يحن موعد سداده</text>
     <rect x="470" y="410" width="420" height="20" rx="10" fill="#ffffff" fill-opacity=".16"/>
     <rect x="470" y="410" width="420" height="20" rx="10" fill="url(#rose)"/>
     <text x="452" y="427" text-anchor="end" font-weight="800" fill="#ffffff">336,500</text>
 
-    <text x="1152" y="468" text-anchor="end" fill="#efe9f7">1-30 يوم</text>
+    <text x="1152" y="468" text-anchor="end" fill="#efe9f7">متأخر 1 إلى 30 يوما</text>
     <rect x="470" y="448" width="420" height="20" rx="10" fill="#ffffff" fill-opacity=".16"/>
     <rect x="779" y="448" width="111" height="20" rx="10" fill="#d9a0a8"/>
     <text x="452" y="465" text-anchor="end" font-weight="800" fill="#ffffff">89,000</text>
 
-    <text x="1152" y="506" text-anchor="end" fill="#efe9f7">31-60 يوم</text>
+    <text x="1152" y="506" text-anchor="end" fill="#efe9f7">متأخر 31 إلى 60 يوما</text>
     <rect x="470" y="486" width="420" height="20" rx="10" fill="#ffffff" fill-opacity=".16"/>
     <rect x="720" y="486" width="170" height="20" rx="10" fill="#d9a0a8"/>
     <text x="452" y="503" text-anchor="end" font-weight="800" fill="#ffffff">136,500</text>
 
-    <text x="1152" y="544" text-anchor="end" fill="#efe9f7">61-90 / أكثر من 90 يوم</text>
+    <text x="1152" y="544" text-anchor="end" fill="#efe9f7">متأخر 61 يوما فأكثر</text>
     <rect x="470" y="524" width="420" height="20" rx="10" fill="#ffffff" fill-opacity=".16"/>
     <rect x="824" y="524" width="66" height="20" rx="10" fill="#e0655f"/>
     <text x="452" y="541" text-anchor="end" font-weight="800" fill="#ffffff">53,200</text>
   </g>
 
   <text x="48" y="596" font-family="Segoe UI, Tahoma, Arial, sans-serif" font-size="20" fill="#d9d2ee">أحمد عزت أحمد — محاسب، القاهرة وعن بُعد · ahmedezzat72.github.io</text>
-  <text x="1152" y="596" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="18" fill="#d9a0a8">Web + Excel v3 · Arabic RTL · Forecast 212,500 · Zero checks ✓</text>
+  <text x="1152" y="596" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="18" fill="#d9a0a8">Web v5 + English Excel, payment plans 84,200, missed 9,100, balance checks pass</text>
 </svg>

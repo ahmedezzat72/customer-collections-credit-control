@@ -2,7 +2,7 @@
 
 ![Preview](preview.svg)
 
-> **Description:** Arabic RTL customer collections and credit-limit suite (web + Excel), v4: collection effectiveness CEI and weighted days delinquent ADD for a chosen period, transparent priority worklist, top-5/group concentration, monthly invoiced-vs-collected trend, copy-ready reminder drafts in three tones (nothing is sent), plus v3 reminder stages with clear pause reasons, customer disputes and deductions with reasons, owners and decision dates, contact log, pre-sale credit check with total exposure and risk grades, 4-week expected-collections forecast without double counting, customer balances by overdue period, oldest-due-first receipt allocation, customer statements, average collection days, unified import, local Excel export whose first sheet re-imports cleanly, validated JSON backup, month closing and balance checks. Dates are shown and exported as DD/MM/YYYY. Fictional SAMPLE data only, nothing is sent.
+> **Description:** Arabic RTL customer collections and credit-limit suite (web + English Excel companion), v5: installment payment plans linked to invoices, manual or behaviour-based expected payment dates, 13-week open-balance collection forecast in contractual, expected and stress scenarios, customer follow-up segments, and monthly AR/overdue/CEI snapshots, plus CEI/ADD, priority worklist, concentration, monthly trend, copy-ready reminder drafts (nothing is sent), reminder stages with pause reasons, disputes, contact log, pre-sale credit check, risk grades, 4-week forecast, aging, oldest-due-first allocation, statements, unified import, local Excel export whose first sheet re-imports cleanly, validated JSON backup, month closing and balance checks. Dates are shown and exported as DD/MM/YYYY. Fictional SAMPLE data only.
 >
 > **Topics:** `accounts-receivable` `collections` `credit-control` `ar-aging` `dso` `arabic` `rtl` `excel` `openpyxl` `accounting` `cash-collection` `credit-limit`
 >
@@ -47,7 +47,7 @@
   وبعناوين أعمدة عربية أو إنجليزية.
 - ملف CSV المستورد قد تكون فواصله فاصلة أو فاصلة منقوطة أو علامة جدولة،
   والمبالغ تقبل الفاصلة العشرية مثل 50000,50.
-- تصدير Excel تقرير منسق من 19 ورقة عمل. أول ورقة اسمها **بيانات للاستيراد**
+- تصدير Excel تقرير منسق من 25 ورقة عمل، والتفاصيل قبل الملخص ودليل الاستخدام اخر ورقة. أول ورقة اسمها **بيانات للاستيراد**
   وفيها كل السجلات، وهي التي يقرأها الاستيراد عند إعادة استيراد الملف نفسه،
   فتعود البيانات بالمجاميع نفسها. التواريخ في ملف Excel خلايا تاريخ حقيقية
   منسقة بصيغة dd/mm/yyyy، والأرقام أرقام وليست نصا.
@@ -55,6 +55,16 @@
   ويمكن إعادة استيراده بالمجاميع نفسها.
 - رسائل الخطأ بالعربية وتوضح رقم السطر والمطلوب، مثال:
   تاريخ الإصدار غير صحيح، اكتبه يوم/شهر/سنة، مثال: 01/12/2026.
+
+## تحديث الاصدار 5 في 01/01/2027
+
+- **خطط سداد بالاقساط** مرتبطة بفاتورة واحدة: مبلغ الخطة وعدد الاقساط وتكرار كل 7 او 14 او 30 يوما والمسؤول والحالة. الاقساط متساوية وباقي تقريب القسمة في القسط الاخير. المدفوع للخطة هو التحصيلات الموزعة على الفاتورة من تاريخ بداية الخطة حتى تاريخ التقييم وبحد اقصى مبلغ الخطة، ويظهر المستحق حتى التقييم والفائت والقسط التالي. الخطة لا تنشئ رصيدا جديدا، واذا كانت نشطة وغير فائتة تتوقف متابعة فاتورتها مؤقتا في مراحل التذكير مع ذكر السبب.
+- **تاريخ دفع متوقع وسلوك العميل:** تاريخ متوقع اختياري لكل فاتورة، وعند غيابه يحسب من تاريخ الاستحقاق مضافا اليه متوسط ايام التاخير الموجب المرجح بالمبلغ في تحصيلات العميل السابقة، وعند غياب سجل تاخير يستخدم تاريخ الاستحقاق.
+- **توقع تحصيل 13 اسبوعا** لارصدة الفواتير المفتوحة فقط بثلاثة سيناريوهات: الاستحقاق التعاقدي، والتاريخ المتوقع وسلوك العميل، وضغط يضيف 14 يوما للفواتير المتاخرة او عملاء عالي المخاطر او درجة D او E. ما تاريخه عند التقييم او قبله يظهر في سطر حالي، وما بعد الاسبوع الثالث عشر يظهر بعده، فيساوي مجموع كل سيناريو رصيد المستحقات. وعود السداد لا تضاف مرة اخرى.
+- **شريحة متابعة العميل:** منتظم او يحتاج متابعة او عالي المخاطر او جديد، وتستخدم في ترتيب الاولويات وفحص الائتمان وسيناريو الضغط واقتراح اجراء المتابعة، ولا تغير حد الائتمان او حالة العميل تلقائيا.
+- **لقطات شهرية** للمستحقات والمتاخر وكفاءة التحصيل CEI، مع زر التقاط لقطة عند تاريخ التقييم ومقارنة كل لقطة بالسابقة. اللقطة سجل تاريخي فقط.
+- الاستيراد والتصدير وJSON تشمل خطط السداد واللقطات وشريحة العميل وتاريخ الدفع المتوقع، وبيانات الاصدارات السابقة تحدث الى الاصدار 5 مع بقاء سجلاتها. تصدير Excel من الويب صار 25 ورقة، وملف Excel المصاحب اعيد بناؤه بالانجليزية في 22 ورقة: Home اولا، والتفاصيل قبل Summary، وGuide اخيرا.
+- ارقام SAMPLE الجديدة: 3 خطط نشطة بمبلغ 84,200، مدفوعها 29,000 ومتبقيها 55,200 واقساطها الفائتة 9,100. توقع 13 اسبوعا الحالي 278,700 تعاقديا و209,700 بالتاريخ المتوقع و199,700 في الضغط، واسابيع التوقع 336,500 و405,500 و415,500 على الترتيب، والمجموع في كل سيناريو 615,200. لقطتا اكتوبر ونوفمبر بمستحقات 283,450 ثم 467,600.
 
 ## تحديث الإصدار 4 في 30/12/2026
 
@@ -147,10 +157,13 @@
 | وعود السداد القادمة ونسبة الوفاء | 69,000 ج.م في 4 وعود، ونسبة الوفاء 75.0% |
 | مهام المتابعة المفتوحة والعملاء الموقوف البيع الآجل لهم | 7 مهام وعميل واحد |
 | متوسط نسبة استخدام الحد | 77.0%، والأعلى مجموعة الصحراء اللوجستية بنسبة 92.9% وهي موقوف البيع الآجل لها |
-| مراحل التذكير والمتابعة | 7 فواتير تحتاج إلى إجراء و7 متوقفة مؤقتا لسبب موضح |
+| مراحل التذكير والمتابعة | 6 فواتير تحتاج إلى إجراء و8 متوقفة مؤقتا لسبب موضح، منها خطة سداد نشطة وغير فائتة |
 | الاعتراضات المفتوحة | اعتراضان بمبلغ 10,200 ج.م، وأحدهما فات موعد البت فيه |
 | المتوقع تحصيله في 4 أسابيع | 212,500 ج.م، وهي 117,000 زائد 95,500 |
 | متأخر بلا وعد سداد كاف | 209,700 ج.م |
+| خطط السداد | 3 خطط نشطة بمبلغ 84,200، مدفوع 29,000، متبق 55,200، فائت 9,100 |
+| توقع 13 اسبوعا | حالي 278,700 / 209,700 / 199,700، واسابيع 336,500 / 405,500 / 415,500، والمجموع 615,200 في كل سيناريو |
+| اللقطات الشهرية | اكتوبر: مستحقات 283,450 ومتاخر 53,200 وCEI 67.4%؛ نوفمبر: 467,600 و209,450 و26.1% |
 | مثال فحص الائتمان | مجموعة الأهرام مع بيع مقترح 20,000 ج.م يصبح إجمالي التعرض 150,000 ج.م فوق حد 130,000 ج.م، فيقترح إيقاف البيع الآجل |
 
 متوسط أيام التحصيل يساوي رصيد مستحقات العملاء مقسوما على إجمالي الفواتير
@@ -163,35 +176,35 @@
 غير تاريخ التقييم فتتحدث فترات التأخير والحالات والمؤشرات فورا.
 
 **ملف Excel المصاحب:** افتح ملف customer-collections-credit-control.xlsx.
-فيه 16 ورقة عمل عربية باتجاه من اليمين إلى اليسار، والرئيسية أول ورقة عمل
-والدليل آخر ورقة عمل، وفي كل ورقة عمل أخرى رابط للرجوع إلى الرئيسية:
+فيه 22 ورقة عمل بالانجليزية وباتجاه من اليسار الى اليمين، وHome اول ورقة
+وGuide اخر ورقة، وSummary بعد كل اوراق التفاصيل، وفي كل ورقة اخرى رابط Back to Home:
 
-1. **الرئيسية:** مؤشرات سريعة وروابط لكل أوراق العمل.
-2. **لوحة المؤشرات:** تاريخ التقييم والمؤشرات وفترات التأخير وتسعة فحوص توازن.
-3. **العملاء:** حدود الائتمان والمجموعة والطلبات التي لم تصدر لها فواتير بعد
-   وتذكيرات المتابعة للإدخال، وإجمالي التعرض والمتاح من الحد ودرجة المخاطر معادلات.
-4. **الفواتير وفترات التأخير:** المحصل يجمع بالمعادلات من ورقة عمل التحصيلات وتوزيعها،
-   وفترة التأخير والحالة محسوبتان تلقائيا.
-5. **التحصيلات وتوزيعها:** سطر لكل مبلغ موزع على فاتورة،
-   مع أيام السداد بعد الاستحقاق وهل تم السداد في الموعد.
-6. **وعود السداد:** الحالة المحسوبة تلقائيا تحدث نسبة الوفاء في لوحة المؤشرات.
-7. **مهام المتابعة:** مكالمات وزيارات بأولوية وحالة.
-8. **كشف حساب عميل:** عميل وفترة من اختيارك، ورصيد افتتاحي ومدين ودائن ورصيد ختامي بالمعادلات.
-9. **أداء مسؤولي التحصيل:** مجاميع كل مسؤول ونسبة تحصيله ومتوسط أيام التحصيل ووعوده ومهامه.
-10. **إغلاق الشهر وسجل الإجراءات:** توثيق الشهور المغلقة وأسباب إعادة الفتح،
-    والإغلاق الذي يمنع التعديل موجود في تطبيق الويب.
-11. **مراحل التذكير والمتابعة:** مرحلة متابعة كل فاتورة والإجراء المطلوب وسبب التوقف المؤقت.
-12. **اعتراضات العملاء والخصومات:** السبب والمسؤول عن المتابعة وموعد البت والمستند المؤيد
-    ومؤشرات الاسترداد والشطب.
-13. **سجل التواصل:** نتيجة التواصل وموعد المتابعة التالية والمسؤول عن المتابعة.
-14. **فحص الائتمان والمخاطر:** كود عميل وقيمة بيع مقترح وقرار مقترح وسلوك سداد.
-15. **المبالغ المتوقع تحصيلها:** أربعة أسابيع مع تسوية منع الازدواج في الحساب.
-16. **دليل الاستخدام وفحوص التوازن:** شرح خطوة بخطوة، وهو آخر ورقة عمل.
+1. **Home:** مؤشرات سريعة وروابط لكل اوراق العمل.
+2. **Settings:** تاريخ التقييم وحد اقتراح الايقاف وفترة DSO واختيارات كشف الحساب وفحص الائتمان وفترة CEI.
+3. **Customers:** حدود الائتمان والشريحة والمجموعة والطلبات بلا فاتورة، والتعرض والمتاح وسلوك السداد ودرجة المخاطر معادلات.
+4. **Invoices:** المحصل والرصيد وفترة التاخير وتاريخ الدفع المتوقع وتاريخ الضغط معادلات.
+5. **Allocations:** سطر لكل مبلغ موزع على فاتورة، مع ايام التاخير ومساعدات سلوك السداد.
+6. **Promises:** الحالة المحسوبة تلقائيا من تحصيلات العميل في نافذة الوعد.
+7. **Tasks:** مهام المتابعة بالاولوية والحالة والمسؤول.
+8. **Customer Statement:** عميل وفترة من Settings، وافتتاحي وصادر ومحصل وختامي وحركات العينة.
+9. **Reminder Ladder:** مرحلة كل فاتورة والاجراء وسبب التوقف المؤقت، ولا يرسل اي شيء.
+10. **Disputes:** الاعتراضات والخصومات والسبب والمسؤول وموعد البت والعمر والحالة.
+11. **Contact Log:** نتيجة كل تواصل وموعد المتابعة التالية.
+12. **Credit Risk:** فحص بيع مقترح من Settings وجدول مخاطر العملاء، وهو اقتراح فقط.
+13. **Payment Plans:** خطط الاقساط والمدفوع والمتبقي والمستحق والفائت والقسط التالي والحالة المحسوبة.
+14. **Plan Installments:** جدول كل قسط وتاريخه ومبلغه والمدفوع منه والمتبقي وحالته.
+15. **Forecast 4 Weeks:** وعود قادمة ومستحق لا يغطيه وعد من دون ازدواج.
+16. **Forecast 13 Weeks:** حالي و13 اسبوعا وبعد الافق في سيناريوهات تعاقدي ومتوقع وضغط، وكل مجموع يساوي المستحقات.
+17. **Snapshots:** لقطات المستحقات والمتاخر وCEI وتغيرها عن السابقة.
+18. **Efficiency Concentration:** CEI وADD واكبر 5 عملاء والمجموعات والاتجاه الشهري.
+19. **Collector Performance:** اداء مسؤولي التحصيل ووعودهم ومهامهم واعتراضاتهم وتواصلهم.
+20. **Month Lock Audit:** توثيق الشهور المغلقة واسباب اعادة الفتح، والاغلاق الذي يمنع التعديل في تطبيق الويب.
+21. **Summary:** المؤشرات و12 فحصا صفريا بعد كل التفاصيل.
+22. **Guide:** شرح الاستخدام والحدود، وهو اخر ورقة.
 
 تواريخ ملف Excel المصاحب خلايا تاريخ حقيقية منسقة بصيغة dd/mm/yyyy
 فتظهر يوم/شهر/سنة، والأرقام أرقام وليست نصا.
-الخلايا الصفراء للإدخال والزرقاء للمعادلات، والصفوف الاحتياطية مجهزة بمعادلات
-محمية من الأخطاء، وإعدادات طباعة A4 مضبوطة لكل ورقة عمل.
+الخلايا الصفراء للادخال والزرقاء للمعادلات، والصفوف الاحتياطية مجهزة بمعادلات محمية، واعدادات طباعة A4 مضبوطة لكل ورقة عمل.
 لإعادة بناء الملف شغل الأمر python3 build_workbook.py، وهو يحتاج إلى مكتبة openpyxl.
 
 **ملف CSV التجريبي:** ملف sample-data.csv بصيغة الفواتير القديمة وتواريخه بصيغة يوم/شهر/سنة.
@@ -214,7 +227,7 @@ python3 tests/run_tests.py
 
 تتحقق الاختبارات من تطابق أرقام تطبيق الويب وملف Excel وملف CSV وصورة المعاينة،
 ومن المعادلات وفحوص التوازن واتجاه من اليمين إلى اليسار وإعدادات الطباعة
-ومتطلبات التجاوب وصحة كود JavaScript، ومن منطق الإصدار 3 في Node:
+ومتطلبات التجاوب وصحة كود JavaScript، ومن منطق الاصدار 5 في Node: خطط السداد والاقساط الفائتة، وتاريخ الدفع المتوقع من سلوك العميل، وتوقع 13 اسبوعا بسيناريوهاته الثلاثة وتسويته مع المستحقات، وشرائح العملاء، واللقطات الشهرية والتقاط لقطة، واستيراد خطة ولقطة باخطاء مرقمة، وترحيل البيانات القديمة. ومن منطق الاصدارات السابقة:
 مراحل التذكير وأسباب التوقف المؤقت، والاعتراضات، والمتوقع تحصيله دون ازدواج،
 وفحص الائتمان والمخاطر، وتحديث نسخة الإصدار 2، واستيراد الاعتراضات والتواصل
 بأخطاء مرقمة برقم السطر، والنسخة الاحتياطية ورفض الملف الغريب والسجلات المكررة
@@ -223,37 +236,26 @@ python3 tests/run_tests.py
 وبصيغة سنة-شهر-يوم وكأرقام تسلسلية من Excel، وإعادة استيراد ملفي CSV وExcel
 المصدرين من التطبيق نفسه بالمجاميع نفسها: فواتير 958,100 وتحصيلات 342,900
 ورصيد مستحقات 615,200 ج.م، ووجود خلايا تاريخ حقيقية منسقة بصيغة dd/mm/yyyy
-في التصدير. كما تعيد حساب ملف Excel في LibreOffice للتحقق من الرئيسية
-ولوحة المؤشرات وفحوص التوازن التسعة والمتوقع تحصيله وفحص الائتمان
-ومراحل التذكير وكشف الحساب وأداء مسؤولي التحصيل.
+في التصدير. كما تعيد حساب ملف Excel الانجليزي في LibreOffice للتحقق من Home وSummary و12 فحصا صفريا وخطط السداد وتوقع 13 اسبوعا والمتوقع تحصيله وفحص الائتمان ومراحل التذكير وكشف الحساب واداء مسؤولي التحصيل، ومن عدم وجود اخطاء صيغ.
 
 ## English summary
 
-An Arabic RTL, single-file web app plus a 16-sheet Excel workbook
-(Home first, guide last) for **customer** accounts-receivable collections
-and credit limits. v3 (29/12/2026): reminder stages with clear pause
-reasons (nothing is sent), customer disputes and deductions with reasons,
-owners, decision dates and supporting documents, contact log, pre-sale
-credit check using customer balances plus orders not yet invoiced, risk
-grades and payment behaviour, and a 4-week expected-collections forecast
-without double counting. Dates are displayed and exported as DD/MM/YYYY;
-import accepts DD/MM/YYYY, ISO yyyy-mm-dd, real Excel date cells and
-Excel serial numbers, with Arabic or English headers. The Excel export
-starts with a unified data sheet that re-imports cleanly, and its dates
-are real Excel date cells formatted dd/mm/yyyy with numbers stored as
-numbers. Kept from v2: empty start with optional labelled SAMPLE and
-migration of existing browser data and older backups, double-confirm
-wipe (type the Arabic word for wipe), unified Excel and CSV import with
-preview and numbered row errors, validated JSON backup and restore,
-oldest-due-first receipt allocation with preview, customer statements
-with period filter and print, promise status calculated automatically
-with follow-up task generation, suggestions to stop credit sales
-(suggest only), average collection days by customer, collector
-performance, month closing with a written reason to reopen and an
-action log, an Arabic in-app guide, strict validation, balances grouped
-by overdue period as of a chosen date, and live balance checks
-(invoiced minus receipts equals customer balances, and overdue-period
-and customer totals reconcile to the same balance).
+An Arabic RTL, single-file web app plus a 22-sheet English Excel workbook
+(Home first, detail before Summary, Guide last) for **customer**
+accounts-receivable collections and credit limits. v5 (01/01/2027):
+installment payment plans linked to invoices with paid, due, missed and next
+installment calculated from allocations; manual or behaviour-based expected
+payment dates; a 13-week open-balance forecast in contractual, expected and
+stress scenarios that reconciles to AR in every scenario; customer follow-up
+segments; and monthly AR, overdue and CEI snapshots. Earlier features include
+CEI/ADD, priority worklist, concentration, monthly trend, copy-ready reminder
+drafts, reminder stages with pause reasons (nothing is sent), disputes,
+contact log, pre-sale credit check, risk grades, a 4-week forecast, aging,
+oldest-due-first allocation, statements, unified import, validated JSON
+backup, month closing and live zero-difference checks. Dates are displayed
+and exported as DD/MM/YYYY; import accepts DD/MM/YYYY, ISO dates, real Excel
+date cells and Arabic or English headers. Empty start, optional labelled
+SAMPLE, migration of older data and backups, and double-confirm wipe are kept.
 SAMPLE data is fictional. Responsive from 320px to desktop, no CDN.
 
 ## المؤلف
